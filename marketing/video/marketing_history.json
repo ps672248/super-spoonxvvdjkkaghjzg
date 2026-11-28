@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-11-28",
-  "lastFeatureId": "leaderboard",
-  "totalRuns": 18,
+  "lastRunDate": "2026-11-29",
+  "lastFeatureId": "ai_interview_gd",
+  "totalRuns": 19,
   "byFeature": {
     "focus_guard": [
       {
@@ -185,6 +185,16 @@
         "storySummary": "Arjun struggles with interview and GDs despite clearing written exams. Priya introduces Aspirant Arcade's AI Interview & GD/GT Simulator, which provides voice-based practice and STAR framework feedback, boosting Arjun's confidence for his upcoming PSU interviews.",
         "youtubeUrl": "https://youtube.com/shorts/4Wcc0UGYIOI",
         "instagramUrl": "https://www.instagram.com/reel/Df5gT24EWxI/"
+      },
+      {
+        "date": "2026-11-29",
+        "featureId": "ai_interview_gd",
+        "setting": "food_truck_snack",
+        "hookLine": "Written toh nikal gaya, ab GD/Interview ki tension?",
+        "title": "GD Interview Ka Darr? AI Hai Na!",
+        "storySummary": "Arjun clears written exams but struggles with interviews and GDs due to nervousness. Priya introduces him to Aspirant Arcade's AI Interview & GD/GT Simulator, which offers voice-based practice, PSU-specific questions, and STAR framework feedback, boosting Arjun's confidence.",
+        "youtubeUrl": "https://youtube.com/shorts/LX_OY9uZ41w",
+        "instagramUrl": "https://www.instagram.com/reel/DgTPZTQBtt7/"
       }
     ],
     "bookmarks": [
@@ -201,7 +211,6 @@
     ]
   },
   "recentSettings": [
-    "park_bench_evening",
     "tea_stall_tapri",
     "cyber_cafe_portal",
     "book_market_street",
@@ -210,6 +219,7 @@
     "coaching_classroom_backbench",
     "bus_stop_rain_wait",
     "hostel_balcony_dawn",
-    "university_auditorium"
+    "university_auditorium",
+    "food_truck_snack"
   ]
 }
