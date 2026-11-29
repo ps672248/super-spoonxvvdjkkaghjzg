@@ -1,5 +1,58 @@
 [
   {
+    "runAt": "2026-11-29T21:54:18.102Z",
+    "windowDays": 28,
+    "youtube": {
+      "videos": 200,
+      "totalViews": 12389,
+      "byVertical": {
+        "unknown": {
+          "videos": 191,
+          "views": 12156
+        },
+        "engineering": {
+          "videos": 1,
+          "views": 2
+        },
+        "schooling": {
+          "videos": 6,
+          "views": 208
+        },
+        "govt": {
+          "videos": 2,
+          "views": 23
+        }
+      }
+    },
+    "instagram": {
+      "reels": 50,
+      "totalViews": 2004,
+      "totalReach": 1666
+    },
+    "suggestions": [
+      {
+        "action": "Immediately pause daily quiz reel production and reallocate resources to urgent news recap videos. Replace with 1-2 app feature promos weekly.",
+        "why": "Quiz/generic app reels consistently yield near-zero views (YouTube: \"Boring MCQs?\" 2 views; Instagram: \"The struggle...\" 0 views)."
+      },
+      {
+        "action": "Prioritize news recap videos for 'Result,' 'Admit Card,' 'Exam Date,' and 'Recruitment.' Revise title formulas for explicit exam names and urgency.",
+        "why": "News recaps dominate top views (YouTube: \"CONCOR Recruitment...\" 699 views, \"NCRTC Admit Card...\" 588 views)."
+      },
+      {
+        "action": "Mandate specific vertical categorization (engineering, entrance, govt, college, schooling) for all news recap reels, eliminating \"unknown.\"",
+        "why": "Most high-performing news recaps are \"unknown,\" preventing analysis of exam-specific performance. Data is too thin for a news vertical claim."
+      },
+      {
+        "action": "Implement Hinglish voiceovers for all app feature promos (e.g., 'Mock Tests Dene Ke Baad Bhi Progress Nahi?').",
+        "why": "Hinglish-toned app promos perform better (Instagram: \"Written clear, par interview ka darr?\" 448 views) than others."
+      },
+      {
+        "action": "Incorporate explicit calls-to-action (e.g., 'Download Now,' 'Comment Below') in video voiceovers and text overlays for all news recaps.",
+        "why": "High-view news recaps (e.g., YouTube: \"PSEB Datesheet...\" 712 views) still have extremely low likes/comments (max 6 likes, 0 comments)."
+      }
+    ]
+  },
+  {
     "runAt": "2026-11-22T20:48:22.271Z",
     "windowDays": 28,
     "youtube": {
@@ -274,59 +327,6 @@
       {
         "action": "Increase news recap videos on topics that spark discussion, such as exam eligibility changes or policy updates, and craft titles to reflect controversy/debate.",
         "why": "Videos like 'JEE Advanced 3rd Attempt?' received 10 YouTube likes (268 views), significantly higher engagement than average for similar views."
-      }
-    ]
-  },
-  {
-    "runAt": "2026-10-11T19:08:14.322Z",
-    "windowDays": 28,
-    "youtube": {
-      "videos": 200,
-      "totalViews": 15009,
-      "byVertical": {
-        "unknown": {
-          "videos": 185,
-          "views": 14032
-        },
-        "govt": {
-          "videos": 5,
-          "views": 283
-        },
-        "entrance": {
-          "videos": 2,
-          "views": 256
-        },
-        "college": {
-          "videos": 6,
-          "views": 392
-        },
-        "schooling": {
-          "videos": 2,
-          "views": 46
-        }
-      }
-    },
-    "instagram": {
-      "reels": 50,
-      "totalViews": 1245,
-      "totalReach": 1104
-    },
-    "suggestions": [
-      {
-        "action": "Prioritize and amplify news recap reels for \"Result\", \"Answer Key\", \"Admit Card\", and \"Exam/Counselling Dates/Deadlines\" using urgent hook-lines and title formulas.",
-        "why": "YouTube videos on 'Results' (UPSC CDS: 1757 views, CIL MT: 1338 views, SBI PO: 1237 views) and 'Answer Keys' (TNPSC CTS: 414 views) drive high views, indicating strong audience demand for these critical updates."
-      },
-      {
-        "action": "Optimize title formulas and hook-line pool to consistently include urgent keywords like \"OUT!\", \"LIVE!\", \"Declared!\", \"Check Now!\", and use emojis (🚨) in IG captions.",
-        "why": "High-view YouTube videos use \"Out NOW!\" or \"Declared!\" (UPSC CDS: 1757 views). Instagram captions with '🚨' and urgency (PGIMER Postponed: 137 views, IBPS Clerk Prelims: 123 views) also perform well."
-      },
-      {
-        "action": "Experiment with cover/thumbnail frames, using high-contrast text, urgent emojis, and key numbers (e.g., \"Result OUT!\") to maximize clickbait potential for news reels.",
-        "why": "Many videos have 0-20 views despite relevant topics. A compelling thumbnail is crucial for initial clicks, especially given high-performing content often features prominent announcements. (Data too thin to specify exact impact)"
-      },
-      {
-        "action": "Analyze specific news content for \"govt\" and \"entrance\" categories more closely to identify sub-topics driving engagement. Consider adjusting weekday vertical rotation to feature these more.",
-        "why": "While 'vertical' data is largely 'unknown' on YouTube, top performers often relate to 'govt' exams (UPSC CDS, SBI PO) or 'entrance' (MP NEET UG). Instagram's 'govt' (IBPS Clerk Prelims: 123 views) also shows good engagement. (Data too thin to definitively prove vertical rotation impact)"
       }
     ]
   }
