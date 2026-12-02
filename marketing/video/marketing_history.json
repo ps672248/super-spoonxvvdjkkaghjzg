@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-01",
-  "lastFeatureId": "bookmarks",
-  "totalRuns": 20,
+  "lastRunDate": "2026-12-02",
+  "lastFeatureId": "focus_guard",
+  "totalRuns": 21,
   "byFeature": {
     "focus_guard": [
       {
@@ -21,6 +21,16 @@
         "storySummary": "Arjun loses track of time doomscrolling Reels, missing crucial study hours. Priya introduces him to Aspirant Arcade's Focus Guard, which turns distractions into productive MCQ sessions, helping him reclaim his study time.",
         "youtubeUrl": "https://youtube.com/shorts/AvzHVtROCTA",
         "instagramUrl": "https://www.instagram.com/reel/Df-pzjfj0ZF/"
+      },
+      {
+        "date": "2026-12-02",
+        "featureId": "focus_guard",
+        "setting": "hostel_bedroom_2am",
+        "hookLine": "2:30 AM: Phir se doomscrolling? Stop now!",
+        "title": "Stop Reels Doomscrolling With Focus Guard",
+        "storySummary": "Arjun loses crucial hours every night scrolling through endless Instagram Reels. Priya introduces him to Aspirant Arcade's Focus Guard, which intercepts distraction apps and forces MCQ practice before unlocking screen time.",
+        "youtubeUrl": "https://youtube.com/shorts/OR2YlmA1UIQ",
+        "instagramUrl": "https://www.instagram.com/reel/DgcisxVS5vV/"
       }
     ],
     "short_notes": [
@@ -221,7 +231,6 @@
     ]
   },
   "recentSettings": [
-    "cyber_cafe_portal",
     "book_market_street",
     "post_exam_auto_ride",
     "terrace_night_study",
@@ -230,6 +239,7 @@
     "hostel_balcony_dawn",
     "university_auditorium",
     "food_truck_snack",
-    "hostel_corridor_midnight"
+    "hostel_corridor_midnight",
+    "hostel_bedroom_2am"
   ]
 }
