@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-02",
-  "lastFeatureId": "focus_guard",
-  "totalRuns": 21,
+  "lastRunDate": "2026-12-03",
+  "lastFeatureId": "short_notes",
+  "totalRuns": 22,
   "byFeature": {
     "focus_guard": [
       {
@@ -51,6 +51,16 @@
         "storySummary": "Arjun is overwhelmed by the sheer volume of textbooks and PDFs for exam revision, especially when time is short. Priya introduces him to Aspirant Arcade's 'Short Notes for Every Exam' feature, showing how it offers crisp, exam-specific notes for quick 5-minute revisions, making prep efficient.",
         "youtubeUrl": "https://youtube.com/shorts/BeERycgJEw0",
         "instagramUrl": "https://www.instagram.com/reel/DgBFhllAWaU/"
+      },
+      {
+        "date": "2026-12-03",
+        "featureId": "short_notes",
+        "setting": "college_canteen_chai",
+        "hookLine": "500-page ki PDF dekh ke chakkar aa gaya!",
+        "title": "Short Notes Revolution",
+        "storySummary": "Arjun is drowning in heavy textbooks and massive coaching PDFs right before exam week. Priya introduces him to Aspirant Arcade's 'Short Notes for Every Exam' feature, showing how high-yield, chapter-wise notes make 5-minute revision easy without bulky books.",
+        "youtubeUrl": "https://youtube.com/shorts/RMtkHIGI0ZM",
+        "instagramUrl": "https://www.instagram.com/reel/DgfjOdvBeOe/"
       }
     ],
     "ai_notes_quiz": [
@@ -231,7 +241,6 @@
     ]
   },
   "recentSettings": [
-    "book_market_street",
     "post_exam_auto_ride",
     "terrace_night_study",
     "coaching_classroom_backbench",
@@ -240,6 +249,7 @@
     "university_auditorium",
     "food_truck_snack",
     "hostel_corridor_midnight",
-    "hostel_bedroom_2am"
+    "hostel_bedroom_2am",
+    "college_canteen_chai"
   ]
 }
