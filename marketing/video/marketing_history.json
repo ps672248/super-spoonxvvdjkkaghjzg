@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-03",
-  "lastFeatureId": "short_notes",
-  "totalRuns": 22,
+  "lastRunDate": "2026-12-05",
+  "lastFeatureId": "ai_notes_quiz",
+  "totalRuns": 23,
   "byFeature": {
     "focus_guard": [
       {
@@ -83,6 +83,16 @@
         "storySummary": "Arjun struggles post-exam, realizing passive notes don't reveal weak spots or mark deductions. Priya introduces Aspirant Arcade's AI Notes + Quiz feature, which generates custom notes, quizzes him, and provides a detailed marks breakdown, helping him pinpoint exact areas for improvement.",
         "youtubeUrl": "https://youtube.com/shorts/THm2bBbbzXY",
         "instagramUrl": "https://www.instagram.com/reel/DgDrqiGmbo1/"
+      },
+      {
+        "date": "2026-12-05",
+        "featureId": "ai_notes_quiz",
+        "setting": "coaching_corridor",
+        "hookLine": "Notes padhe par confidence zero mila?",
+        "title": "AI Notes & Quiz Breakdown Secret",
+        "storySummary": "Arjun reads bulky notes for hours but has no idea where he loses marks in tricky questions. Priya introduces Aspirant Arcade's AI Notes + Quiz feature which generates custom short notes, fires an instant diagnostic quiz, and breaks down exact scores, accuracy, and negative markings.",
+        "youtubeUrl": "https://youtube.com/shorts/6VBzkMGXOS0",
+        "instagramUrl": "https://www.instagram.com/reel/DgituYhP1RG/"
       }
     ],
     "arcade_games": [
@@ -241,7 +251,6 @@
     ]
   },
   "recentSettings": [
-    "post_exam_auto_ride",
     "terrace_night_study",
     "coaching_classroom_backbench",
     "bus_stop_rain_wait",
@@ -250,6 +259,7 @@
     "food_truck_snack",
     "hostel_corridor_midnight",
     "hostel_bedroom_2am",
-    "college_canteen_chai"
+    "college_canteen_chai",
+    "coaching_corridor"
   ]
 }
