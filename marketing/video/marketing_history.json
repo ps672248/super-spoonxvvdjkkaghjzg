@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-05",
-  "lastFeatureId": "ai_notes_quiz",
-  "totalRuns": 23,
+  "lastRunDate": "2026-12-06",
+  "lastFeatureId": "arcade_games",
+  "totalRuns": 24,
   "byFeature": {
     "focus_guard": [
       {
@@ -115,6 +115,16 @@
         "storySummary": "Arjun is exhausted and frustrated with static MCQ sheets. Priya introduces Aspirant Arcade's 14+ arcade games, turning boring exam prep into an addictive, stress-free learning experience with action games, XP, and leveling up.",
         "youtubeUrl": "https://youtube.com/shorts/34wOrKz3hvo",
         "instagramUrl": "https://www.instagram.com/reel/DgGyLhMjbf-/"
+      },
+      {
+        "date": "2026-12-06",
+        "featureId": "arcade_games",
+        "setting": "metro_bus_commute",
+        "hookLine": "Metro mein bhi syllabus scroll ho raha hai!",
+        "title": "Arcade Games for Stress-Free Learning",
+        "storySummary": "Arjun is exhausted from solving static MCQ sheets during his metro commute. Priya introduces Aspirant Arcade's 14+ arcade games, turning boring exam prep into fast, stress-free games with XP rewards and active syllabus practice.",
+        "youtubeUrl": "https://youtube.com/shorts/VUucaN1BnBk",
+        "instagramUrl": "https://www.instagram.com/reel/DglR2qoKzDX/"
       }
     ],
     "challenge_mode": [
@@ -251,7 +261,6 @@
     ]
   },
   "recentSettings": [
-    "terrace_night_study",
     "coaching_classroom_backbench",
     "bus_stop_rain_wait",
     "hostel_balcony_dawn",
@@ -260,6 +269,7 @@
     "hostel_corridor_midnight",
     "hostel_bedroom_2am",
     "college_canteen_chai",
-    "coaching_corridor"
+    "coaching_corridor",
+    "metro_bus_commute"
   ]
 }
