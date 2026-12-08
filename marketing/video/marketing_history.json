@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-06",
-  "lastFeatureId": "arcade_games",
-  "totalRuns": 24,
+  "lastRunDate": "2026-12-08",
+  "lastFeatureId": "challenge_mode",
+  "totalRuns": 25,
   "byFeature": {
     "focus_guard": [
       {
@@ -147,6 +147,16 @@
         "storySummary": "Arjun feels isolated and demotivated studying alone. Priya introduces him to Aspirant Arcade's Group Challenge Mode, where he can create live quiz lobbies, invite friends with a code, and compete in real-time battles, transforming his lonely prep into an engaging, competitive, and fun experience.",
         "youtubeUrl": "https://youtube.com/shorts/Fp-XKdd6iKM",
         "instagramUrl": "https://www.instagram.com/reel/DgJImHriQ0Y/"
+      },
+      {
+        "date": "2026-12-08",
+        "featureId": "challenge_mode",
+        "setting": "pg_room_roommate",
+        "hookLine": "Studying alone in your PG feels impossible",
+        "title": "Conquer Study Boredom with Multiplayer Battles",
+        "storySummary": "Arjun is feeling isolated and demotivated studying all alone in his PG room. Priya introduces him to Aspirant Arcade's Group Challenge Mode, where they can battle live with a 6-digit lobby code and make prep competitive.",
+        "youtubeUrl": "https://youtube.com/shorts/IT3jbxKZSJA",
+        "instagramUrl": "https://www.instagram.com/reel/DgrCcXmKKV5/"
       }
     ],
     "daily_notifications": [
@@ -261,7 +271,6 @@
     ]
   },
   "recentSettings": [
-    "coaching_classroom_backbench",
     "bus_stop_rain_wait",
     "hostel_balcony_dawn",
     "university_auditorium",
@@ -270,6 +279,7 @@
     "hostel_bedroom_2am",
     "college_canteen_chai",
     "coaching_corridor",
-    "metro_bus_commute"
+    "metro_bus_commute",
+    "pg_room_roommate"
   ]
 }
