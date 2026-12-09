@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-08",
-  "lastFeatureId": "challenge_mode",
-  "totalRuns": 25,
+  "lastRunDate": "2026-12-09",
+  "lastFeatureId": "daily_notifications",
+  "totalRuns": 26,
   "byFeature": {
     "focus_guard": [
       {
@@ -179,6 +179,16 @@
         "storySummary": "Arjun is frustrated by missing crucial exam updates due to information overload and spam. Priya introduces him to Aspirant Arcade's \"Daily Recruitment, Result & Exam News Alerts,\" which provides targeted, verified push notifications, ensuring he never misses a deadline or result again.",
         "youtubeUrl": "https://youtube.com/shorts/gDvfHnMRPB4",
         "instagramUrl": "https://www.instagram.com/reel/DgLqeUWMHP9/"
+      },
+      {
+        "date": "2026-12-09",
+        "featureId": "daily_notifications",
+        "setting": "coffee_shop_prep",
+        "hookLine": "Missed another deadline?",
+        "title": "Stop Missing Exam Updates",
+        "storySummary": "Arjun complains about missing an important PSU exam deadline because real news gets buried under hundreds of spam messages in Telegram groups. Priya introduces him to Aspirant Arcade's Daily Recruitment, Result & Exam News Alerts feature, which filters out the noise and sends verified, category-specific push notifications right to his phone.",
+        "youtubeUrl": "https://youtube.com/shorts/DXQsMOf8gb0",
+        "instagramUrl": "https://www.instagram.com/reel/DgtTwAfhjEj/"
       }
     ],
     "category_insights": [
@@ -271,7 +281,6 @@
     ]
   },
   "recentSettings": [
-    "bus_stop_rain_wait",
     "hostel_balcony_dawn",
     "university_auditorium",
     "food_truck_snack",
@@ -280,6 +289,7 @@
     "college_canteen_chai",
     "coaching_corridor",
     "metro_bus_commute",
-    "pg_room_roommate"
+    "pg_room_roommate",
+    "coffee_shop_prep"
   ]
 }
