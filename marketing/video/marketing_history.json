@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-09",
-  "lastFeatureId": "daily_notifications",
-  "totalRuns": 26,
+  "lastRunDate": "2026-12-10",
+  "lastFeatureId": "category_insights",
+  "totalRuns": 27,
   "byFeature": {
     "focus_guard": [
       {
@@ -211,6 +211,16 @@
         "storySummary": "Arjun is frustrated by taking countless mock tests without seeing real improvement in his speed or accuracy. Priya introduces him to Aspirant Arcade's 'Overall Quiz Insights' feature, which tracks his accuracy trends, speed per question, and identifies weak chapters, transforming his blind efforts into targeted smart study.",
         "youtubeUrl": "https://youtube.com/shorts/VGwl3FEjFTY",
         "instagramUrl": "https://www.instagram.com/reel/DgOOPt8zcYW/"
+      },
+      {
+        "date": "2026-12-10",
+        "featureId": "category_insights",
+        "setting": "morning_alarm_bed",
+        "hookLine": "Giving mock tests blindly without progress?",
+        "title": "Stop Mock Test Blindness",
+        "storySummary": "Arjun takes dozens of mock tests without knowing if his speed and accuracy are actually improving. Priya introduces Aspirant Arcade's Overall Quiz Insights feature to track accuracy trends, speed per question, and weak chapters.",
+        "youtubeUrl": "https://youtube.com/shorts/E5RIgGt5I7U",
+        "instagramUrl": "https://www.instagram.com/reel/DgwWadhBErK/"
       }
     ],
     "leaderboard": [
@@ -281,7 +291,6 @@
     ]
   },
   "recentSettings": [
-    "hostel_balcony_dawn",
     "university_auditorium",
     "food_truck_snack",
     "hostel_corridor_midnight",
@@ -290,6 +299,7 @@
     "coaching_corridor",
     "metro_bus_commute",
     "pg_room_roommate",
-    "coffee_shop_prep"
+    "coffee_shop_prep",
+    "morning_alarm_bed"
   ]
 }
