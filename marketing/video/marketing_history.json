@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-10",
-  "lastFeatureId": "category_insights",
-  "totalRuns": 27,
+  "lastRunDate": "2026-12-11",
+  "lastFeatureId": "leaderboard",
+  "totalRuns": 28,
   "byFeature": {
     "focus_guard": [
       {
@@ -243,6 +243,16 @@
         "storySummary": "Arjun struggles with the common pain point of not knowing his competitive standing. Priya introduces him to Aspirant Arcade's Competitive Leaderboard, which allows him to track his real-time rank, earn XP, and battle thousands of aspirants.",
         "youtubeUrl": "https://youtube.com/shorts/E0aVzBAvW1o",
         "instagramUrl": "https://www.instagram.com/reel/DgQwvrIBq8N/"
+      },
+      {
+        "date": "2026-12-11",
+        "featureId": "leaderboard",
+        "setting": "interview_waiting_lounge",
+        "hookLine": "Waiting in the dark with zero rank clue?",
+        "title": "The Rank Battle Awakening",
+        "storySummary": "Arjun sits nervously in an interview waiting lounge, stressing over whether his preparation is actually enough to beat top competitors. Priya introduces him to Aspirant Arcade's Competitive Leaderboard, showing him how to track live all-India rankings and turn daily quizzes into a fierce rank battle.",
+        "youtubeUrl": "https://youtube.com/shorts/AnXHAA57CUg",
+        "instagramUrl": "https://www.instagram.com/reel/DgzJhDwyGLO/"
       }
     ],
     "ai_interview_gd": [
@@ -291,7 +301,6 @@
     ]
   },
   "recentSettings": [
-    "university_auditorium",
     "food_truck_snack",
     "hostel_corridor_midnight",
     "hostel_bedroom_2am",
@@ -300,6 +309,7 @@
     "metro_bus_commute",
     "pg_room_roommate",
     "coffee_shop_prep",
-    "morning_alarm_bed"
+    "morning_alarm_bed",
+    "interview_waiting_lounge"
   ]
 }
