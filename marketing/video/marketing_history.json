@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-12",
-  "lastFeatureId": "ai_interview_gd",
-  "totalRuns": 29,
+  "lastRunDate": "2026-12-13",
+  "lastFeatureId": "bookmarks",
+  "totalRuns": 30,
   "byFeature": {
     "focus_guard": [
       {
@@ -307,11 +307,20 @@
         "storySummary": "Arjun repeatedly makes the same mistakes in mock tests because he forgets tricky questions. Priya introduces him to Aspirant Arcade's 'Bookmark Questions to Remember & Re-Practice' feature, showing him how to save, filter, and re-practice these 'Bookmarked Traps' to eliminate negative marking.",
         "youtubeUrl": "https://youtube.com/shorts/qQWVe7P0hSg",
         "instagramUrl": "https://www.instagram.com/reel/DgZIQiSTcCG/"
+      },
+      {
+        "date": "2026-12-13",
+        "featureId": "bookmarks",
+        "setting": "park_bench_evening",
+        "hookLine": "Woh hi negative marking, har mock test mein!",
+        "title": "Bookmark Traps to Ace Exams",
+        "storySummary": "Arjun loses marks repeatedly because he forgets tricky question patterns. Priya introduces him to Aspirant Arcade's Bookmark Questions feature to save traps and re-practice them anytime.",
+        "youtubeUrl": "https://youtube.com/shorts/L8-kVqyttgM",
+        "instagramUrl": "https://www.instagram.com/reel/Dg4Izg8toMF/"
       }
     ]
   },
   "recentSettings": [
-    "hostel_corridor_midnight",
     "hostel_bedroom_2am",
     "college_canteen_chai",
     "coaching_corridor",
@@ -320,6 +329,7 @@
     "coffee_shop_prep",
     "morning_alarm_bed",
     "interview_waiting_lounge",
-    "study_group_table"
+    "study_group_table",
+    "park_bench_evening"
   ]
 }
