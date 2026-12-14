@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-13",
-  "lastFeatureId": "bookmarks",
-  "totalRuns": 30,
+  "lastRunDate": "2026-12-14",
+  "lastFeatureId": "focus_guard",
+  "totalRuns": 31,
   "byFeature": {
     "focus_guard": [
       {
@@ -31,6 +31,15 @@
         "storySummary": "Arjun loses crucial hours every night scrolling through endless Instagram Reels. Priya introduces him to Aspirant Arcade's Focus Guard, which intercepts distraction apps and forces MCQ practice before unlocking screen time.",
         "youtubeUrl": "https://youtube.com/shorts/OR2YlmA1UIQ",
         "instagramUrl": "https://www.instagram.com/reel/DgcisxVS5vV/"
+      },
+      {
+        "date": "2026-12-14",
+        "featureId": "focus_guard",
+        "setting": "hostel_corridor_midnight",
+        "hookLine": "2:30 AM Reels trap! Where did 3 hours go?",
+        "title": "Escape the Reel Trap with Focus Guard",
+        "storySummary": "Arjun loses hours every night scrolling through endless Instagram Reels instead of studying. Priya introduces him to Aspirant Arcade's Focus Guard, which intercepts distraction apps and forces MCQ practice before unlocking screen time.",
+        "youtubeUrl": "https://youtube.com/shorts/9bs5L-UIlaI"
       }
     ],
     "short_notes": [
@@ -321,7 +330,6 @@
     ]
   },
   "recentSettings": [
-    "hostel_bedroom_2am",
     "college_canteen_chai",
     "coaching_corridor",
     "metro_bus_commute",
@@ -330,6 +338,7 @@
     "morning_alarm_bed",
     "interview_waiting_lounge",
     "study_group_table",
-    "park_bench_evening"
+    "park_bench_evening",
+    "hostel_corridor_midnight"
   ]
 }
