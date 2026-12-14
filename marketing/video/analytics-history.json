@@ -1,5 +1,54 @@
 [
   {
+    "runAt": "2026-12-14T05:19:05.300Z",
+    "windowDays": 28,
+    "youtube": {
+      "videos": 200,
+      "totalViews": 17913,
+      "byVertical": {
+        "unknown": {
+          "videos": 186,
+          "views": 17058
+        },
+        "govt": {
+          "videos": 6,
+          "views": 145
+        },
+        "schooling": {
+          "videos": 7,
+          "views": 707
+        },
+        "engineering": {
+          "videos": 1,
+          "views": 3
+        }
+      }
+    },
+    "instagram": {
+      "reels": 50,
+      "totalViews": 307,
+      "totalReach": 147
+    },
+    "suggestions": [
+      {
+        "action": "Prioritize news recap reels for major national exams like India Post GDS and Odisha NMMS instead of generic app promo shorts.",
+        "why": "Odisha NMMS hit 2,411 views and India Post GDS hit 1,475 views, whereas app promo shorts scored 0-4 views."
+      },
+      {
+        "action": "Pivot focus toward major admission and entrance exam outcome news updates like CLAT and IIT Roorkee placements.",
+        "why": "CLAT 2027 result updates pulled 750 views and IIT Roorkee placements pulled 715 views."
+      },
+      {
+        "action": "Pause production of generic motivational or app feature shorts like Focus Guard and Exam Mistakes.",
+        "why": "Zero-view counts across multiple consecutive generic app promo uploads indicate current interest is near zero."
+      },
+      {
+        "action": "Double down on admit card and result release alert titles, ensuring direct state/exam names are prominent.",
+        "why": "Kerala Plus One (643 views), HPPSC Assistant Professor (763 views), and RPSC AEE (258 views) strongly outperformed routine updates."
+      }
+    ]
+  },
+  {
     "runAt": "2026-12-06T22:00:45.111Z",
     "windowDays": 28,
     "youtube": {
@@ -278,55 +327,6 @@
       {
         "action": "Implement A/B testing for cover/thumbnail frame choices for news recap reels, focusing on bold, clear text overlays like \"RESULT LIVE\" or \"ADMIT CARD OUT\".",
         "why": "Many videos have 0-8 views, indicating poor initial engagement. A strong visual hook is critical for discoverability in vertical feeds."
-      }
-    ]
-  },
-  {
-    "runAt": "2026-10-25T17:47:51.609Z",
-    "windowDays": 28,
-    "youtube": {
-      "videos": 200,
-      "totalViews": 19416,
-      "byVertical": {
-        "govt": {
-          "videos": 8,
-          "views": 1738
-        },
-        "unknown": {
-          "videos": 186,
-          "views": 17527
-        },
-        "entrance": {
-          "videos": 2,
-          "views": 19
-        },
-        "college": {
-          "videos": 4,
-          "views": 132
-        }
-      }
-    },
-    "instagram": {
-      "reels": 50,
-      "totalViews": 483,
-      "totalReach": 405
-    },
-    "suggestions": [
-      {
-        "action": "Refine YouTube title formulas and Instagram hook-line pools to consistently include urgent keywords like \"RESULT OUT!\", \"ADMIT CARD!\", \"LAST DATE!\" with a 🚨 emoji prefix.",
-        "why": "Top YouTube (CA Results 2136, AVNL 1511, BSF Steno 1440) and Instagram (Board Exam Dates 106) videos feature urgent news. 🚨 correlates with engagement (IIT JAM 269 views, 4 likes, 3 comments)."
-      },
-      {
-        "action": "Strategically prioritize daily news reels for \"govt\" (SSC, banking, state PSCs) and \"entrance/college\" (JEE, NEET, CAT, CA, Board exams) exam updates.",
-        "why": "Highest-viewed YouTube videos are predominantly \"govt\" (AVNL 1511, BSF Steno 1440) or \"entrance/college\" (CA Results 2136, JEE Adv 306)."
-      },
-      {
-        "action": "Implement a stricter process to accurately assign verticals (e.g., \"govt\", \"entrance\", \"college\") to all news recap videos, especially those currently marked \"unknown\".",
-        "why": "Many top-performing YouTube videos (e.g., CA Results 2136, BSF Steno 1440, GSSSB 1083) are 'unknown'. Proper classification will enable better targeting via hashtags and descriptions."
-      },
-      {
-        "action": "For high-performing news types, experiment with video pacing/length, cover/thumbnail frames, and stronger CTAs in Gemini-written descriptions/captions to boost engagement.",
-        "why": "Engagement is generally low. 'JEE Advanced 2027 Attempts' (306 views, 5 likes, 8 comments) shows potential for higher interaction with optimization of these pipeline knobs."
       }
     ]
   }
