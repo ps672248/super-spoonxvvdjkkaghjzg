@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-14",
-  "lastFeatureId": "focus_guard",
-  "totalRuns": 31,
+  "lastRunDate": "2026-12-15",
+  "lastFeatureId": "short_notes",
+  "totalRuns": 32,
   "byFeature": {
     "focus_guard": [
       {
@@ -70,6 +70,16 @@
         "storySummary": "Arjun is drowning in heavy textbooks and massive coaching PDFs right before exam week. Priya introduces him to Aspirant Arcade's 'Short Notes for Every Exam' feature, showing how high-yield, chapter-wise notes make 5-minute revision easy without bulky books.",
         "youtubeUrl": "https://youtube.com/shorts/RMtkHIGI0ZM",
         "instagramUrl": "https://www.instagram.com/reel/DgfjOdvBeOe/"
+      },
+      {
+        "date": "2026-12-15",
+        "featureId": "short_notes",
+        "setting": "library_silent_corner",
+        "hookLine": "500 page PDF se revision kaise hoga",
+        "title": "Short Notes Rescue",
+        "storySummary": "Arjun is drowning in heavy textbooks and massive coaching PDFs right before exam week. Priya introduces him to Aspirant Arcade's Short Notes for Every Exam feature, showing how high-yield, chapter-wise notes make 5-minute revision easy without bulky books.",
+        "youtubeUrl": "https://youtube.com/shorts/3OGUv_lkPOQ",
+        "instagramUrl": "https://www.instagram.com/reel/Dg96KUroAEf/"
       }
     ],
     "ai_notes_quiz": [
@@ -330,7 +340,6 @@
     ]
   },
   "recentSettings": [
-    "college_canteen_chai",
     "coaching_corridor",
     "metro_bus_commute",
     "pg_room_roommate",
@@ -339,6 +348,7 @@
     "interview_waiting_lounge",
     "study_group_table",
     "park_bench_evening",
-    "hostel_corridor_midnight"
+    "hostel_corridor_midnight",
+    "library_silent_corner"
   ]
 }
