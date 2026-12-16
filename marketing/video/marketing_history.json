@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-15",
-  "lastFeatureId": "short_notes",
-  "totalRuns": 32,
+  "lastRunDate": "2026-12-16",
+  "lastFeatureId": "ai_notes_quiz",
+  "totalRuns": 33,
   "byFeature": {
     "focus_guard": [
       {
@@ -112,6 +112,16 @@
         "storySummary": "Arjun reads bulky notes for hours but has no idea where he loses marks in tricky questions. Priya introduces Aspirant Arcade's AI Notes + Quiz feature which generates custom short notes, fires an instant diagnostic quiz, and breaks down exact scores, accuracy, and negative markings.",
         "youtubeUrl": "https://youtube.com/shorts/6VBzkMGXOS0",
         "instagramUrl": "https://www.instagram.com/reel/DgituYhP1RG/"
+      },
+      {
+        "date": "2026-12-16",
+        "featureId": "ai_notes_quiz",
+        "setting": "rooftop_evening_walk",
+        "hookLine": "Notes ratt liye, par marks kahan katte hain?",
+        "title": "AI Notes + Quiz Trap Fix",
+        "storySummary": "Arjun spends hours reading passive study notes but keeps losing marks in exams because he never tests his weak spots. Priya introduces Aspirant Arcade's AI Notes + Quiz feature, generating instant custom notes followed by an interactive diagnostic quiz with exact marks breakdown.",
+        "youtubeUrl": "https://youtube.com/shorts/DGU4LvNXmjc",
+        "instagramUrl": "https://www.instagram.com/reel/DhAA5YaqpJg/"
       }
     ],
     "arcade_games": [
@@ -340,7 +350,6 @@
     ]
   },
   "recentSettings": [
-    "coaching_corridor",
     "metro_bus_commute",
     "pg_room_roommate",
     "coffee_shop_prep",
@@ -349,6 +358,7 @@
     "study_group_table",
     "park_bench_evening",
     "hostel_corridor_midnight",
-    "library_silent_corner"
+    "library_silent_corner",
+    "rooftop_evening_walk"
   ]
 }
