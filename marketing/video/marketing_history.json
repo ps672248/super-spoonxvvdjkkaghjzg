@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-18",
-  "lastFeatureId": "arcade_games",
-  "totalRuns": 34,
+  "lastRunDate": "2026-12-19",
+  "lastFeatureId": "challenge_mode",
+  "totalRuns": 35,
   "byFeature": {
     "focus_guard": [
       {
@@ -196,6 +196,16 @@
         "storySummary": "Arjun is feeling isolated and demotivated studying all alone in his PG room. Priya introduces him to Aspirant Arcade's Group Challenge Mode, where they can battle live with a 6-digit lobby code and make prep competitive.",
         "youtubeUrl": "https://youtube.com/shorts/IT3jbxKZSJA",
         "instagramUrl": "https://www.instagram.com/reel/DgrCcXmKKV5/"
+      },
+      {
+        "date": "2026-12-19",
+        "featureId": "challenge_mode",
+        "setting": "pg_room_roommate",
+        "hookLine": "Studying alone in your room is soul crushing.",
+        "title": "Beat the Isolation Blues with Live Multiplayer Quiz Lobbies",
+        "storySummary": "Arjun is feeling isolated and demotivated studying all alone in his PG room. Priya introduces him to Aspirant Arcade's Group Challenge Mode, where they can battle live with a 6-digit lobby code and make prep competitive.",
+        "youtubeUrl": "https://youtube.com/shorts/-zmOaTo4sio",
+        "instagramUrl": "https://www.instagram.com/reel/DhGbCWRAHkL/"
       }
     ],
     "daily_notifications": [
@@ -360,7 +370,6 @@
     ]
   },
   "recentSettings": [
-    "pg_room_roommate",
     "coffee_shop_prep",
     "morning_alarm_bed",
     "interview_waiting_lounge",
@@ -369,6 +378,7 @@
     "hostel_corridor_midnight",
     "library_silent_corner",
     "rooftop_evening_walk",
-    "coaching_classroom_backbench"
+    "coaching_classroom_backbench",
+    "pg_room_roommate"
   ]
 }
