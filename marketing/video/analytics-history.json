@@ -1,5 +1,50 @@
 [
   {
+    "runAt": "2026-12-20T18:44:24.557Z",
+    "windowDays": 28,
+    "youtube": {
+      "videos": 200,
+      "totalViews": 10043,
+      "byVertical": {
+        "unknown": {
+          "videos": 179,
+          "views": 8267
+        },
+        "govt": {
+          "videos": 17,
+          "views": 1753
+        },
+        "entrance": {
+          "videos": 2,
+          "views": 21
+        },
+        "schooling": {
+          "videos": 2,
+          "views": 2
+        }
+      }
+    },
+    "instagram": {
+      "reels": 50,
+      "totalViews": 4841,
+      "totalReach": 3811
+    },
+    "suggestions": [
+      {
+        "action": "Focus news recap reels on major banking/govt exam results like IBPS Clerk, which hit 1536 views and 6 likes on IG.",
+        "why": "IBPS Clerk and Assam Police results vastly outperformed general posts, with IBPS Clerk hitting 1536 views on IG."
+      },
+      {
+        "action": "Avoid generic branded promotional shorts like 'Never Miss An Exam Update Again' which flatlined at 0-4 views.",
+        "why": "Promotional shorts generated 0 likes and near-zero views across multiple runs (e.g., 0 views on YouTube)."
+      },
+      {
+        "action": "Prioritize high-interest board exam updates and answer keys, such as PSEB Practical dates (57 views) and GPSSB FHW Answer Key (533 views).",
+        "why": "Answer keys and board updates captured significantly higher organic reach, with GPSSB FHW reaching 533 views on YouTube."
+      }
+    ]
+  },
+  {
     "runAt": "2026-12-14T05:19:05.300Z",
     "windowDays": 28,
     "youtube": {
@@ -278,55 +323,6 @@
       {
         "action": "Increase the frequency or prominence of schooling (CBSE boards) content, especially board exam updates, within Instagram Reels rotation.",
         "why": "CBSE date sheet (114 views) and practical exam dates (135 views) reels performed notably well on Instagram."
-      }
-    ]
-  },
-  {
-    "runAt": "2026-11-01T19:05:10.531Z",
-    "windowDays": 28,
-    "youtube": {
-      "videos": 200,
-      "totalViews": 17941,
-      "byVertical": {
-        "unknown": {
-          "videos": 190,
-          "views": 17017
-        },
-        "schooling": {
-          "videos": 6,
-          "views": 738
-        },
-        "govt": {
-          "videos": 2,
-          "views": 68
-        },
-        "college": {
-          "videos": 2,
-          "views": 118
-        }
-      }
-    },
-    "instagram": {
-      "reels": 50,
-      "totalViews": 248,
-      "totalReach": 218
-    },
-    "suggestions": [
-      {
-        "action": "Adjust content publication strategy to heavily prioritize news recap reels about immediate results, admit card releases, application deadlines, and exam schedules.",
-        "why": "YouTube \"KSET Result 2026 Declared\" (1666 views) and \"SSC JE Admit Card 2026\" (1331 views) show strong interest."
-      },
-      {
-        "action": "Revamp hook-line pool and title formulas to consistently use urgent, action-oriented keywords and emojis like \"🚨 [Exam/Result Name] OUT!\", \"LAST CHANCE!\", \"Download NOW!\".",
-        "why": "High-view YouTube titles like \"🚨 SSC JE Admit Card 2026\" (1331 views) and \"GATE 2027 Application Scrutiny Closes Today\" (747 views) demonstrate this."
-      },
-      {
-        "action": "Increase dedicated slots in the weekday vertical rotation for \"schooling\" and \"govt\" verticals, especially for urgent news recap reels.",
-        "why": "\"schooling\" news (\"CBSE Class 10, 12 Date Sheet 2027\": 1053 views) and implicitly \"govt\" news (e.g., \"SSC JE Admit Card\": 1331 views) perform strongly."
-      },
-      {
-        "action": "Implement A/B testing for cover/thumbnail frame choices for news recap reels, focusing on bold, clear text overlays like \"RESULT LIVE\" or \"ADMIT CARD OUT\".",
-        "why": "Many videos have 0-8 views, indicating poor initial engagement. A strong visual hook is critical for discoverability in vertical feeds."
       }
     ]
   }
