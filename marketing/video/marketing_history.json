@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-19",
-  "lastFeatureId": "challenge_mode",
-  "totalRuns": 35,
+  "lastRunDate": "2026-12-23",
+  "lastFeatureId": "daily_notifications",
+  "totalRuns": 36,
   "byFeature": {
     "focus_guard": [
       {
@@ -238,6 +238,16 @@
         "storySummary": "Arjun complains about missing an important PSU exam deadline because real news gets buried under hundreds of spam messages in Telegram groups. Priya introduces him to Aspirant Arcade's Daily Recruitment, Result & Exam News Alerts feature, which filters out the noise and sends verified, category-specific push notifications right to his phone.",
         "youtubeUrl": "https://youtube.com/shorts/DXQsMOf8gb0",
         "instagramUrl": "https://www.instagram.com/reel/DgtTwAfhjEj/"
+      },
+      {
+        "date": "2026-12-23",
+        "featureId": "daily_notifications",
+        "setting": "hostel_balcony_dawn",
+        "hookLine": "Missed another deadline?",
+        "title": "Exam Alerts That Save Rank",
+        "storySummary": "Arjun almost misses a crucial PSU recruitment date because the notification got buried under endless spam in a Telegram group. Priya introduces him to Aspirant Arcade's Daily Recruitment, Result & Exam News Alerts feature, which filters out the noise and sends verified, category-specific push notifications right to his phone.",
+        "youtubeUrl": "https://youtube.com/shorts/EnRQa5snJC8",
+        "instagramUrl": "https://www.instagram.com/reel/DhQ5OxiN9h3/"
       }
     ],
     "category_insights": [
@@ -370,7 +380,6 @@
     ]
   },
   "recentSettings": [
-    "coffee_shop_prep",
     "morning_alarm_bed",
     "interview_waiting_lounge",
     "study_group_table",
@@ -379,6 +388,7 @@
     "library_silent_corner",
     "rooftop_evening_walk",
     "coaching_classroom_backbench",
-    "pg_room_roommate"
+    "pg_room_roommate",
+    "hostel_balcony_dawn"
   ]
 }
