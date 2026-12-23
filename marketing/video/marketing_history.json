@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-23",
-  "lastFeatureId": "daily_notifications",
-  "totalRuns": 36,
+  "lastRunDate": "2026-12-24",
+  "lastFeatureId": "category_insights",
+  "totalRuns": 37,
   "byFeature": {
     "focus_guard": [
       {
@@ -280,6 +280,16 @@
         "storySummary": "Arjun takes dozens of mock tests without knowing if his speed and accuracy are actually improving. Priya introduces Aspirant Arcade's Overall Quiz Insights feature to track accuracy trends, speed per question, and weak chapters.",
         "youtubeUrl": "https://youtube.com/shorts/E5RIgGt5I7U",
         "instagramUrl": "https://www.instagram.com/reel/DgwWadhBErK/"
+      },
+      {
+        "date": "2026-12-24",
+        "featureId": "category_insights",
+        "setting": "bus_stop_rain_wait",
+        "hookLine": "Mock tests de raha hu, par speed stagnant?",
+        "title": "Stop Blind Mock Tests With Arcade Insights",
+        "storySummary": "Arjun is frustrated after taking dozens of mock tests without knowing if his speed and accuracy are actually improving. Priya introduces Aspirant Arcade's Overall Quiz Insights feature to track accuracy trends, speed per question, and weak chapters.",
+        "youtubeUrl": "https://youtube.com/shorts/fDKiy7bl6ys",
+        "instagramUrl": "https://www.instagram.com/reel/DhTazprOU9H/"
       }
     ],
     "leaderboard": [
@@ -380,7 +390,6 @@
     ]
   },
   "recentSettings": [
-    "morning_alarm_bed",
     "interview_waiting_lounge",
     "study_group_table",
     "park_bench_evening",
@@ -389,6 +398,7 @@
     "rooftop_evening_walk",
     "coaching_classroom_backbench",
     "pg_room_roommate",
-    "hostel_balcony_dawn"
+    "hostel_balcony_dawn",
+    "bus_stop_rain_wait"
   ]
 }
