@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-24",
-  "lastFeatureId": "category_insights",
-  "totalRuns": 37,
+  "lastRunDate": "2026-12-25",
+  "lastFeatureId": "leaderboard",
+  "totalRuns": 38,
   "byFeature": {
     "focus_guard": [
       {
@@ -322,6 +322,16 @@
         "storySummary": "Arjun sits nervously in an interview waiting lounge, stressing over whether his preparation is actually enough to beat top competitors. Priya introduces him to Aspirant Arcade's Competitive Leaderboard, showing him how to track live all-India rankings and turn daily quizzes into a fierce rank battle.",
         "youtubeUrl": "https://youtube.com/shorts/AnXHAA57CUg",
         "instagramUrl": "https://www.instagram.com/reel/DgzJhDwyGLO/"
+      },
+      {
+        "date": "2026-12-25",
+        "featureId": "leaderboard",
+        "setting": "hostel_corridor_midnight",
+        "hookLine": "Is your rank a total mystery right now?",
+        "title": "The Real Rank Battle",
+        "storySummary": "Arjun is stressing over his exam preparation with zero idea where he actually stands against thousands of competitors. Priya introduces him to Aspirant Arcade's Competitive Leaderboard, turning his daily revision into a live rank battle with real-time XP tracking.",
+        "youtubeUrl": "https://youtube.com/shorts/snXaTL1oLYs",
+        "instagramUrl": "https://www.instagram.com/reel/DhV_pQ2OjA6/"
       }
     ],
     "ai_interview_gd": [
@@ -390,7 +400,6 @@
     ]
   },
   "recentSettings": [
-    "interview_waiting_lounge",
     "study_group_table",
     "park_bench_evening",
     "hostel_corridor_midnight",
@@ -399,6 +408,7 @@
     "coaching_classroom_backbench",
     "pg_room_roommate",
     "hostel_balcony_dawn",
-    "bus_stop_rain_wait"
+    "bus_stop_rain_wait",
+    "hostel_corridor_midnight"
   ]
 }
