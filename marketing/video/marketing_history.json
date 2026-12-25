@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-25",
-  "lastFeatureId": "leaderboard",
-  "totalRuns": 38,
+  "lastRunDate": "2026-12-26",
+  "lastFeatureId": "ai_interview_gd",
+  "totalRuns": 39,
   "byFeature": {
     "focus_guard": [
       {
@@ -364,6 +364,15 @@
         "storySummary": "Arjun clears his written exams with top marks but freezes up during interviews and group discussions due to nervousness. Priya introduces him to Aspirant Arcade's AI Interview & GD/GT Simulator, which uses voice-based practice and the STAR framework to build ultimate interview confidence.",
         "youtubeUrl": "https://youtube.com/shorts/PDC2UlLuRy8",
         "instagramUrl": "https://www.instagram.com/reel/Dg1uDj7OVdY/"
+      },
+      {
+        "date": "2026-12-26",
+        "featureId": "ai_interview_gd",
+        "setting": "xerox_photocopy_shop",
+        "hookLine": "Written clear hua, par interview panel ka darr?",
+        "title": "Aspirant Arcade AI Interview & GD/GT Simulator Skit",
+        "storySummary": "Arjun clears his written exam cutoff easily but panics about facing the actual PSU interview and Group Discussion panel. Priya introduces him to Aspirant Arcade's AI Interview & GD/GT Simulator, which provides voice-based mock practice and structured STAR framework feedback.",
+        "instagramUrl": "https://www.instagram.com/reel/DhYjCooB58H/"
       }
     ],
     "bookmarks": [
@@ -400,7 +409,6 @@
     ]
   },
   "recentSettings": [
-    "study_group_table",
     "park_bench_evening",
     "hostel_corridor_midnight",
     "library_silent_corner",
@@ -409,6 +417,7 @@
     "pg_room_roommate",
     "hostel_balcony_dawn",
     "bus_stop_rain_wait",
-    "hostel_corridor_midnight"
+    "hostel_corridor_midnight",
+    "xerox_photocopy_shop"
   ]
 }
