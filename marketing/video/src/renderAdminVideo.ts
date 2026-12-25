@@ -25,9 +25,12 @@ import { bundle } from '@remotion/bundler';
 import type { Vertical } from './fetchContent';
 import { resolveBeats, type Beat, type NewsNarration } from './NewsRecap';
 import { hinglishEnabled, toHinglish } from './hinglish';
-import { synthesizeNarration } from './tts';
+import { synthesizeNarrationSet } from './tts';
 import { audioFlags, OUTPUT_DIR, PUBLIC_DIR, renderComposition, renderCoverStill } from './renderShared';
 import { cadenceForClip } from './dynamicScript';
+import { ensureProceduralSfx } from './sfxSynth';
+import type { VideoPartner } from './metadata';
+import { framePartners, prepStackLine, reelPartners } from './prepStackPartners';
 import { readArticle, stageAdminDualVideos, stageAdminVideo, updateArticleVideo, type VideoBeat, type VideoMeta } from './adminVideoApproval';
 
 async function fail(slug: string, message: string): Promise<never> {
@@ -58,34 +61,44 @@ async function prepareNarration(
   format: 'reel' | 'landscape',
   beats: VideoBeat[],
   videoMeta?: VideoMeta,
+  partners: VideoPartner[] = [],
 ): Promise<{ resolved: Beat[]; narration: NewsNarration; hookLine?: string }> {
+  const stackLine = prepStackLine(partners);
   const hookLine = videoMeta?.hookLine?.trim() || undefined;
   const resolved = resolveBeats(normalizeBeatRows(beats) || []);
 
   const headlineSpeech = `${hookLine ? `${hookLine}. ` : ''}${headline}`;
-  const nHeadline = await synthesizeNarration(headlineSpeech, `admin-${format}-headline`);
 
-  const spokenBeatLines: (string | null)[] = [];
-  const nBeats = await Promise.all(
-    resolved.map(async (beat, i) => {
-      if (beat.noAudio || !beat.text?.trim()) {
-        spokenBeatLines[i] = null;
-        return null;
-      }
+  const spokenBeatLines: (string | null)[] = await Promise.all(
+    resolved.map(async (beat) => {
+      if (beat.noAudio || !beat.text?.trim()) return null;
       let line = beat.text;
       if (hinglishEnabled()) {
         const h = await toHinglish([line]);
         line = h[0] ?? line;
       }
-      spokenBeatLines[i] = line;
-      return synthesizeNarration(line, `admin-${format}-beat-${i}`);
+      return line;
     }),
   );
+  // NewsRecap's default on-screen host is Arjun — voice him with the male
+  // voice, and keep one engine for the whole video (see synthesizeNarrationSet).
+  const [nHeadline, ...rest] = await synthesizeNarrationSet(
+    [
+      { text: headlineSpeech, name: `admin-${format}-headline` },
+      ...spokenBeatLines.map((line, i) => ({ text: line, name: `admin-${format}-beat-${i}` })),
+      { text: stackLine, name: `admin-${format}-prepstack-${partners.length}` },
+    ],
+    'arjun',
+  );
+  const nBeats = rest.slice(0, spokenBeatLines.length);
+  const nPrepStack = rest[spokenBeatLines.length] ?? null;
   const narration: NewsNarration = {
     headline: nHeadline,
     beats: nBeats,
     headlineCadence: cadenceForClip(nHeadline, headlineSpeech, PUBLIC_DIR),
     beatCadences: nBeats.map((clip, i) => cadenceForClip(clip, spokenBeatLines[i] ?? null, PUBLIC_DIR)),
+    prepStack: nPrepStack,
+    prepStackCadence: cadenceForClip(nPrepStack, stackLine, PUBLIC_DIR),
   };
   return { resolved, narration, hookLine };
 }
@@ -101,10 +114,11 @@ async function renderPreparedFormat(
   narration: NewsNarration,
   hookLine?: string,
   thumbnail?: VideoMeta['thumbnail'],
+  partners: VideoPartner[] = [],
 ): Promise<{ videoPath: string; coverPath?: string }> {
   const compositionId = format === 'landscape' ? 'NewsRecapLandscape' : 'NewsRecap';
   const { hasNewsBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx } = audioFlags();
-  const newsProps = { vertical, headline, beats: resolved, hookLine, narration, format, hasBgm: hasNewsBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx, thumbnail };
+  const newsProps = { vertical, headline, beats: resolved, hookLine, narration, format, hasBgm: hasNewsBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx, thumbnail, partners: framePartners(partners) };
 
   const outFile = await renderComposition(
     bundleLocation, compositionId, newsProps,
@@ -135,6 +149,8 @@ async function main() {
     mkdirSync(OUTPUT_DIR, { recursive: true });
     const today = new Date().toISOString().slice(0, 10);
 
+    // Prep-stack partners (same gate as the daily news reel; reel only).
+    const reelPartnerList = reelPartners(vertical, 'reel', article!.videoPartners);
     const hasReelScript = !!(article!.reelBeats?.length || article!.videoBeats?.length);
     const hasLandscapeScript = !!(article!.landscapeBeats?.length || article!.videoBeats?.length);
 
@@ -156,7 +172,7 @@ async function main() {
       const reelBeats = (article!.reelBeats?.length ? article!.reelBeats : article!.videoBeats) || [];
       const reelMeta = article!.reelMeta?.youtubeTitle ? article!.reelMeta : article!.videoMeta;
       console.log(`[admin-video-render] Synthesizing narration for 9:16 Reel (${reelBeats.length} beats)...`);
-      const prep = await prepareNarration(headline, 'reel', reelBeats, reelMeta);
+      const prep = await prepareNarration(headline, 'reel', reelBeats, reelMeta, reelPartnerList);
       reelData = { ...prep, thumbnail: reelMeta?.thumbnail };
     }
 
@@ -170,6 +186,8 @@ async function main() {
 
     // 2. Bundle Remotion project with all generated audio present in public/
     console.log(`[admin-video-render] Bundling Remotion project...`);
+    // Procedural SFX must be on disk before bundle() copies public/.
+    ensureProceduralSfx(PUBLIC_DIR);
     const bundleLocation = await bundle({ entryPoint: path.join(process.cwd(), 'src', 'index.ts') });
 
     // 3. Render compositions and stage
@@ -178,7 +196,7 @@ async function main() {
 
     if (shouldRenderReel && reelData) {
       console.log(`[admin-video-render] (1/${totalRenders}) Rendering 9:16 Reel...`);
-      reelOut = await renderPreparedFormat(bundleLocation, slug, today, vertical, headline, 'reel', reelData.resolved, reelData.narration, reelData.hookLine, reelData.thumbnail);
+      reelOut = await renderPreparedFormat(bundleLocation, slug, today, vertical, headline, 'reel', reelData.resolved, reelData.narration, reelData.hookLine, reelData.thumbnail, reelPartnerList);
     }
 
     if (shouldRenderLandscape && landscapeData) {

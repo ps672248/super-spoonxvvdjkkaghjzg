@@ -1,5 +1,125 @@
 [
   {
+    "runAt": "2026-12-25T07:56:21.777Z",
+    "windowDays": 28,
+    "youtube": {
+      "videos": 415,
+      "totalViews": 31287,
+      "medianViews": 11,
+      "uploadsPerDay": 15.2,
+      "truncated": false,
+      "byVertical": {
+        "unknown": {
+          "videos": 86,
+          "views": 2036,
+          "medianViews": 4
+        },
+        "govt": {
+          "videos": 248,
+          "views": 20411,
+          "medianViews": 13
+        },
+        "engineering": {
+          "videos": 10,
+          "views": 275,
+          "medianViews": 14
+        },
+        "entrance": {
+          "videos": 22,
+          "views": 810,
+          "medianViews": 8
+        },
+        "schooling": {
+          "videos": 23,
+          "views": 4851,
+          "medianViews": 28
+        },
+        "college": {
+          "videos": 26,
+          "views": 2904,
+          "medianViews": 36
+        }
+      },
+      "byFormat": {
+        "other": {
+          "videos": 26,
+          "views": 135,
+          "medianViews": 2
+        },
+        "news": {
+          "videos": 389,
+          "views": 31152,
+          "medianViews": 13
+        }
+      },
+      "topVideos": [
+        {
+          "id": "-G8B7ibl1wE",
+          "title": "Odisha NMMS Admit Card 2026-27 OUT! Exam Date December 6 | Download Link Active",
+          "publishedAt": "2026-12-01",
+          "vertical": "schooling",
+          "format": "news",
+          "views": 2457
+        },
+        {
+          "id": "C6ZrOMjcMTI",
+          "title": "SBI Clerk Mains Result 2026: Expected Date and PDF Download Steps",
+          "publishedAt": "2026-12-21",
+          "vertical": "govt",
+          "format": "news",
+          "views": 1933
+        },
+        {
+          "id": "39q1LAvLz7s",
+          "title": "India Post GDS 2nd Merit List 2026: awaited updates and process",
+          "publishedAt": "2026-12-11",
+          "vertical": "govt",
+          "format": "news",
+          "views": 1572
+        },
+        {
+          "id": "vMo4R3xC8o4",
+          "title": "Indian Army Agniveer Result 2026 OUT: Zone-Wise Merit List PDF Released | Check Now!",
+          "publishedAt": "2026-11-30",
+          "vertical": "govt",
+          "format": "news",
+          "views": 1505
+        },
+        {
+          "id": "l19-Z_sfRcQ",
+          "title": "IBPS Clerk Prelims Result 2026: Expected Date and Next Steps",
+          "publishedAt": "2026-12-16",
+          "vertical": "govt",
+          "format": "news",
+          "views": 1500
+        }
+      ]
+    },
+    "instagram": {
+      "reels": 50,
+      "totalViews": 3592,
+      "totalReach": 2718
+    },
+    "suggestions": [
+      {
+        "action": "Prioritize high-engagement govt result and admit card news reels like SBI Clerk and AIIMS/Assam Police, replicating their direct notification hook formula.",
+        "why": "SBI Clerk Mains and Assam Police results pulled 1933 and 424 views, vastly outperforming generic recruitment announcements."
+      },
+      {
+        "action": "A/B test and analyze the exact framing of App utility promo shorts ('Stop Blind Mock Tests' etc.), as current view counts (0-3) show low reach.",
+        "why": "Promotional shorts for Aspirant Arcade features consistently stalled at 0 to 3 views, indicating poor hook resonance or thumbnail choice."
+      },
+      {
+        "action": "Increase publishing frequency for schooling and entrance exam updates (e.g., PSEB, WBCHSE), expanding the weekend vertical rotation for these categories.",
+        "why": "PSEB Practical dates and WBCHSE 4th Semester routines gained strong organic traction (152 and 597 views) compared to unlabelled verticals."
+      },
+      {
+        "action": "Standardize title formulas to clearly tag the exam vertical instead of leaving them categorized as 'unknown' in metadata.",
+        "why": "Multiple 'unknown' vertical videos underperformed or failed to distribute efficiently, hiding clear performance patterns."
+      }
+    ]
+  },
+  {
     "runAt": "2026-12-20T18:44:24.557Z",
     "windowDays": 28,
     "youtube": {

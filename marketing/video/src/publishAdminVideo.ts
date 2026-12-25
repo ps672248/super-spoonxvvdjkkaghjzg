@@ -29,6 +29,7 @@ import path from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cleanupStagedVideo, readArticle, updateArticleVideo } from './adminVideoApproval';
 import { buildNewsMetadata } from './metadata';
+import { reelPartners } from './prepStackPartners';
 import { OUTPUT_DIR, publish } from './renderShared';
 import type { Vertical } from './fetchContent';
 
@@ -84,7 +85,7 @@ async function main() {
 
       const reelBeats = article.reelBeats || article.videoBeats || [];
       const reelMeta = article.reelMeta || article.videoMeta;
-      const meta = buildNewsMetadata(vertical, article.title, reelBeats, reelMeta, articleUrl, 'reel');
+      const meta = buildNewsMetadata(vertical, article.title, reelBeats, reelMeta, articleUrl, 'reel', reelPartners(vertical, 'reel', article.videoPartners));
       writeFileSync(path.join(OUTPUT_DIR, `${slug}-reel-admin.meta.json`), JSON.stringify(meta, null, 2));
 
       const links = await publish(reelPath, meta, reelCoverPath, true);

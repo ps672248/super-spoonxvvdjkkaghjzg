@@ -2,8 +2,8 @@
 /**
  * Weekly performance feedback loop — pulls the last ANALYTICS_WINDOW_DAYS
  * (default 28) of published reels from YouTube and Instagram, attributes each
- * back to its vertical (by reverse-matching metadata.ts's VERTICAL_HASHTAGS in
- * the description), and posts a digest to Discord: totals, per-vertical
+ * back to its vertical (metadata.ts's VERTICAL_MARKER in the description, else
+ * its year-agnostic hashtags, else title keywords) and format (FORMAT_MARKER), and posts a digest to Discord: totals, per-vertical
  * averages, and the best/worst videos by retention. The point is to stop
  * guessing which hooks/verticals work — prune what the numbers say is weak.
  *
@@ -39,7 +39,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { google } from 'googleapis';
 import { CLIENT_SECRET_FILE, TOKEN_FILE } from './publishYouTube';
-import { VERTICAL_HASHTAGS } from './metadata';
+import { FORMAT_MARKER, VERTICAL_HASHTAG_TEMPLATES, VERTICAL_MARKER } from './metadata';
 import type { Vertical } from './fetchContent';
 
 const GRAPH_API_VERSION = 'v21.0';
@@ -49,13 +49,21 @@ const WINDOW_DAYS = Number(process.env.ANALYTICS_WINDOW_DAYS || 28);
 // analytics-report.yml (runners are ephemeral) — lets you check whether last
 // week's suggestion actually moved the numbers without scrolling Discord.
 const HISTORY_FILE = path.join(process.cwd(), 'analytics-history.json');
-const HISTORY_MAX_RUNS = 7;
+const HISTORY_MAX_RUNS = 12;
+
+// Used to stop at 200, but the channel uploads 8+ videos a day, so every run
+// hit the cap and silently covered only the newest ~3 weeks — old hits
+// dropping out read as a "views crash". Now the cap only guards runaway paging.
+const MAX_VIDEOS = Number(process.env.ANALYTICS_MAX_VIDEOS || 1000);
+// YouTube Analytics `video==` filters are batched to stay under the API's limit.
+const RETENTION_BATCH = 200;
 
 type YtVideo = {
   id: string;
   title: string;
   publishedAt: string;
   vertical: Vertical | 'unknown';
+  format: VideoFormat;
   views: number;
   likes: number;
   comments: number;
@@ -71,11 +79,53 @@ function isoDaysAgo(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString();
 }
 
-function detectVertical(description: string): Vertical | 'unknown' {
-  for (const [vertical, tags] of Object.entries(VERTICAL_HASHTAGS) as [Vertical, string[]][]) {
-    if (tags.some((t) => description.includes(t))) return vertical;
+type VideoFormat = keyof typeof FORMAT_MARKER | 'other';
+
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Hashtags of any exam year (#JEE2026 and #JEE2027 both match). */
+const HASHTAG_PATTERNS = (Object.entries(VERTICAL_HASHTAG_TEMPLATES) as [Vertical, string[]][]).map(
+  ([vertical, tags]) => [vertical, tags.map((t) => new RegExp(`${escapeRe(t).replace('\\{Y\\}', '\\d{4}')}(?![A-Za-z])`, 'i'))] as const,
+);
+
+/** Last resort for uploads that carry neither a marker nor a hashtag (most news
+ * recaps before VERTICAL_MARKER existed) — keywords from the title. Order
+ * matters: specific exams first, then broad words like "recruitment". */
+const TITLE_KEYWORDS: [Vertical, RegExp][] = [
+  ['entrance', /\b(JEE|NEET|CUET|BITSAT|IIT JAM|counsell?ing|JoSAA)\b/i],
+  // Strong govt signals before "board" — "Railway Recruitment Board" is not schooling.
+  ['govt', /\b(SSC|IBPS|SBI|RRB|UPSC|[A-Z]*PSC|DSSSB|CRPF|BSF|CISF|police|constable|clerk|GDS|post office|railway|army|navy|agniveer)\b/i],
+  ['schooling', /\b(CBSE|ICSE|board|class\s?1[02]|NMMS|plus one|plus two|PSEB|datesheet|HSC|SSLC)\b/i],
+  ['engineering', /\b(GATE|PSU|IES|ESE|AEE|junior engineer|JE)\b/i],
+  ['college', /\b(CAT|MBA|IIM|CLAT|university|semester|placements?|BCA|MCA|MBBS|nursing)\b/i],
+  ['govt', /\b(vacanc(y|ies)|recruitment|admit card|govt|sarkari|teacher|assistant professor|answer key|result)\b/i],
+];
+
+function detectVertical(description: string, title = ''): Vertical | 'unknown' {
+  for (const [vertical, marker] of Object.entries(VERTICAL_MARKER) as [Vertical, string][]) {
+    if (description.includes(marker)) return vertical;
+  }
+  for (const [vertical, patterns] of HASHTAG_PATTERNS) {
+    if (patterns.some((re) => re.test(description))) return vertical;
+  }
+  for (const [vertical, re] of TITLE_KEYWORDS) {
+    if (re.test(title)) return vertical;
   }
   return 'unknown';
+}
+
+function detectFormat(description: string): VideoFormat {
+  for (const [format, marker] of Object.entries(FORMAT_MARKER) as [keyof typeof FORMAT_MARKER, string][]) {
+    if (description.includes(marker)) return format;
+  }
+  return 'other';
+}
+
+function median(nums: number[]): number {
+  if (nums.length === 0) return 0;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid]! : Math.round((sorted[mid - 1]! + sorted[mid]!) / 2);
 }
 
 // ── YouTube ───────────────────────────────────────────────────────────────────
@@ -108,7 +158,8 @@ async function fetchYouTubeVideos(): Promise<YtVideo[]> {
       if (item.contentDetails?.videoId) ids.push(item.contentDetails.videoId);
     }
     pageToken = crossedWindow ? undefined : (page.data.nextPageToken ?? undefined);
-  } while (pageToken && ids.length < 200);
+  } while (pageToken && ids.length < MAX_VIDEOS);
+  if (ids.length >= MAX_VIDEOS) console.warn(`[analytics] Hit ANALYTICS_MAX_VIDEOS=${MAX_VIDEOS} — window is truncated.`);
 
   const videos: YtVideo[] = [];
   for (let i = 0; i < ids.length; i += 50) {
@@ -118,7 +169,8 @@ async function fetchYouTubeVideos(): Promise<YtVideo[]> {
         id: v.id!,
         title: v.snippet?.title ?? '(untitled)',
         publishedAt: v.snippet?.publishedAt ?? '',
-        vertical: detectVertical(v.snippet?.description ?? ''),
+        vertical: detectVertical(v.snippet?.description ?? '', v.snippet?.title ?? ''),
+        format: detectFormat(v.snippet?.description ?? ''),
         views: Number(v.statistics?.viewCount ?? 0),
         likes: Number(v.statistics?.likeCount ?? 0),
         comments: Number(v.statistics?.commentCount ?? 0),
@@ -144,18 +196,21 @@ async function enrichWithRetention(videos: YtVideo[]): Promise<boolean> {
     auth.setCredentials(JSON.parse(readFileSync(TOKEN_FILE, 'utf8')));
     const analytics = google.youtubeAnalytics({ version: 'v2', auth });
 
-    const res = await analytics.reports.query({
-      ids: 'channel==MINE',
-      startDate: isoDaysAgo(WINDOW_DAYS).slice(0, 10),
-      endDate: new Date().toISOString().slice(0, 10),
-      metrics: 'averageViewPercentage,averageViewDuration,subscribersGained',
-      dimensions: 'video',
-      filters: `video==${videos.map((v) => v.id).join(',')}`,
-      maxResults: 200,
-    });
     const byId = new Map<string, number[]>();
-    for (const row of res.data.rows ?? []) {
-      byId.set(String(row[0]), (row as unknown[]).slice(1).map(Number));
+    for (let i = 0; i < videos.length; i += RETENTION_BATCH) {
+      const batch = videos.slice(i, i + RETENTION_BATCH);
+      const res = await analytics.reports.query({
+        ids: 'channel==MINE',
+        startDate: isoDaysAgo(WINDOW_DAYS).slice(0, 10),
+        endDate: new Date().toISOString().slice(0, 10),
+        metrics: 'averageViewPercentage,averageViewDuration,subscribersGained',
+        dimensions: 'video',
+        filters: `video==${batch.map((v) => v.id).join(',')}`,
+        maxResults: RETENTION_BATCH,
+      });
+      for (const row of res.data.rows ?? []) {
+        byId.set(String(row[0]), (row as unknown[]).slice(1).map(Number));
+      }
     }
     for (const v of videos) {
       const m = byId.get(v.id);
@@ -319,7 +374,7 @@ function appendHistory(videos: YtVideo[], hasRetention: boolean, reels: IgReel[]
       if (Array.isArray(parsed)) history = parsed;
     } catch { /* first run or corrupt file — start fresh */ }
 
-    const byVertical: Record<string, { videos: number; views: number; avgRetentionPct?: number }> = {};
+    const byVertical: Record<string, { videos: number; views: number; medianViews?: number; avgRetentionPct?: number }> = {};
     for (const v of videos) {
       const bucket = (byVertical[v.vertical] ??= { videos: 0, views: 0 });
       bucket.videos += 1;
@@ -331,15 +386,39 @@ function appendHistory(videos: YtVideo[], hasRetention: boolean, reels: IgReel[]
     }
     const retained = videos.filter((v) => v.avgViewPct !== undefined);
 
+    // Per-format split — the news-vs-promo-vs-quiz question totals can't answer.
+    const byFormat: Record<string, { videos: number; views: number; medianViews: number }> = {};
+    for (const format of new Set(videos.map((v) => v.format))) {
+      const vs = videos.filter((v) => v.format === format);
+      byFormat[format] = { videos: vs.length, views: vs.reduce((s, v) => s + v.views, 0), medianViews: median(vs.map((v) => v.views)) };
+    }
+    for (const [vertical, bucket] of Object.entries(byVertical)) {
+      bucket.medianViews = median(videos.filter((v) => v.vertical === vertical).map((v) => v.views));
+    }
+    // A handful of breakout videos make up most of totalViews; without them
+    // listed, a run-over-run drop can't be told apart from one hit aging out.
+    const topVideos = [...videos].sort((a, b) => b.views - a.views).slice(0, 5).map((v) => ({
+      id: v.id, title: v.title.slice(0, 90), publishedAt: v.publishedAt.slice(0, 10),
+      vertical: v.vertical, format: v.format, views: v.views,
+    }));
+    const days = videos.length
+      ? Math.max(1, (Date.now() - Math.min(...videos.map((v) => Date.parse(v.publishedAt) || Date.now()))) / 86_400_000)
+      : WINDOW_DAYS;
+
     history.unshift({
       runAt: new Date().toISOString(),
       windowDays: WINDOW_DAYS,
       youtube: {
         videos: videos.length,
         totalViews: videos.reduce((s, v) => s + v.views, 0),
+        medianViews: median(videos.map((v) => v.views)),
+        uploadsPerDay: Number((videos.length / days).toFixed(1)),
+        truncated: videos.length >= MAX_VIDEOS,
         ...(retained.length ? { avgRetentionPct: Number((retained.reduce((s, v) => s + v.avgViewPct!, 0) / retained.length).toFixed(1)) } : {}),
         ...(hasRetention ? { subsGained: videos.reduce((s, v) => s + (v.subscribersGained ?? 0), 0) } : {}),
         byVertical,
+        byFormat,
+        topVideos,
       },
       instagram: {
         reels: reels.length,
@@ -373,7 +452,7 @@ function buildReport(videos: YtVideo[], hasRetention: boolean, reels: IgReel[]):
     const avgRetention = retained.length ? retained.reduce((s, v) => s + v.avgViewPct!, 0) / retained.length : undefined;
     fields.push({
       name: `▶️ YouTube (${videos.length} videos, last ${WINDOW_DAYS}d)`,
-      value: `${totalViews.toLocaleString()} views · avg retention ${fmtPct(avgRetention)}${hasRetention ? ` · +${totalSubs} subs` : ' · (no Analytics scope — views only)'}`,
+      value: `${totalViews.toLocaleString()} views · median ${median(videos.map((v) => v.views))}/video · avg retention ${fmtPct(avgRetention)}${hasRetention ? ` · +${totalSubs} subs` : ' · (no Analytics scope — views only)'}`,
     });
 
     // Per-vertical averages — the "which verticals earn their slot" view.

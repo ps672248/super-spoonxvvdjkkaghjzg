@@ -7,7 +7,7 @@
  * SPECIFIC FEATURE in marketing_history.json, generates a dynamic 5-scene
  * character dialogue script via Gemini, renders MarketingReel with pure-code
  * characters/backgrounds/phone-mockups + procedural SFX + TTS, and optionally
- * publishes to YouTube Shorts + Instagram Reels.
+ * publishes to Instagram Reels (YouTube only with MARKETING_YOUTUBE=true).
  *
  * Usage:
  *   npm run render:marketing
@@ -195,6 +195,7 @@ async function main() {
     scenes: story.scenes,
     narration,
     hasBgm: flags.hasNewsBgm,
+    hasCorporateBgm: flags.hasCorporateBgm,
     hasOutro: flags.hasOutro,
     hasSfx: flags.hasSfx,
   };
@@ -256,8 +257,12 @@ async function main() {
   };
   writeFileSync(outFile.replace(/\.mp4$/, '.meta.json'), JSON.stringify({ story, uploadMeta }, null, 2));
 
-  const links = await publish(outFile, uploadMeta, coverPath, shouldPublish, 'reel');
-  flagUploadFailureForCI(links, shouldPublish);
+  // Instagram only: promo Shorts sat at 0-4 views on YouTube every week
+  // (analytics-history.json) and pulled down how YouTube ranks the channel's
+  // news Shorts. Set MARKETING_YOUTUBE=true to put them back on YouTube.
+  const marketingPlatforms = { youtube: process.env.MARKETING_YOUTUBE === 'true', instagram: true };
+  const links = await publish(outFile, uploadMeta, coverPath, shouldPublish, 'reel', undefined, marketingPlatforms);
+  flagUploadFailureForCI(links, shouldPublish, marketingPlatforms);
   await notifyDiscord(feature.title, chosenSettingSpec.label, uploadMeta, links);
 
   // 5. Persist per-feature last-10 history

@@ -2,16 +2,42 @@ import type { ArticleVideoMeta, Vertical } from './fetchContent';
 import type { Beat } from './NewsRecap';
 import type { QuizVideoContent } from './quizContent';
 
+/** The exam cycle viewers are searching for: from July on, people prep for
+ * NEXT year's exams (Dec 2026 → #JEE2027). Was hardcoded 2026, so by late 2026
+ * every upload carried last cycle's tags. */
+export function examYear(now: Date = new Date()): number {
+  return now.getUTCFullYear() + (now.getUTCMonth() >= 6 ? 1 : 0);
+}
+
 // Fixed per-vertical hashtag sets — deterministic, not Gemini-generated per upload,
-// so tagging doesn't drift into spam-looking territory run over run. Exported
-// because analyticsReport.ts reverse-matches these against video descriptions
-// to attribute each published video back to its vertical.
-export const VERTICAL_HASHTAGS: Record<Vertical, string[]> = {
-  engineering: ['#GATE2026', '#PSU', '#GATEexam', '#PSUjobs'],
-  entrance: ['#JEE2026', '#NEET2026', '#CUET', '#BITSAT'],
-  govt: ['#SSC2026', '#IBPS', '#SSCCGL', '#GovtJobs'],
+// so tagging doesn't drift into spam-looking territory run over run. `{Y}` is
+// filled with examYear(). Exported so analyticsReport.ts can match them (any
+// year) as a legacy fallback when a video predates VERTICAL_MARKER.
+export const VERTICAL_HASHTAG_TEMPLATES: Record<Vertical, string[]> = {
+  engineering: ['#GATE{Y}', '#PSU', '#GATEexam', '#PSUjobs'],
+  entrance: ['#JEE{Y}', '#NEET{Y}', '#CUET', '#BITSAT'],
+  govt: ['#SSC{Y}', '#IBPS', '#SSCCGL', '#GovtJobs'],
   college: ['#BCA', '#MCA', '#MBBS', '#NursingExam'],
-  schooling: ['#CBSE', '#Class10', '#Class12', '#Boards2026'],
+  schooling: ['#CBSE', '#Class10', '#Class12', '#Boards{Y}'],
+};
+
+export function verticalHashtags(vertical: Vertical, year: number = examYear()): string[] {
+  return VERTICAL_HASHTAG_TEMPLATES[vertical].map((t) => t.replace('{Y}', String(year)));
+}
+
+/**
+ * Vertical markers — the reliable way analyticsReport.ts attributes a video to
+ * its vertical. Hashtags alone weren't enough: the Gemini-written news copy
+ * (most uploads) never included them, so ~90% of videos reported as "unknown".
+ * Same rules as FORMAT_MARKER: literals written by our own code, never by a
+ * model, and on EVERY description/caption via markers().
+ */
+export const VERTICAL_MARKER: Record<Vertical, string> = {
+  engineering: '#AAengineering',
+  entrance: '#AAentrance',
+  govt: '#AAgovt',
+  college: '#AAcollege',
+  schooling: '#AAschooling',
 };
 
 const VERTICAL_KEYWORDS: Record<Vertical, string[]> = {
@@ -33,8 +59,8 @@ const BRAND_KEYWORDS = ['aspirant arcade', 'free mcq practice', 'exam prep app']
  * Deliberately written as literals by our own code and NEVER sourced from a
  * Gemini/model response — one hallucinated marker and per-format attribution
  * silently rots with no error anywhere. Checked: none of these three shares a
- * substring with any of the 20 strings in VERTICAL_HASHTAGS, so adding them
- * can't confuse detectVertical().
+ * substring with any VERTICAL_HASHTAG_TEMPLATES entry or VERTICAL_MARKER, so
+ * adding them can't confuse detectVertical().
  */
 export const FORMAT_MARKER = {
   quiz: '#AAquiz',
@@ -101,7 +127,12 @@ export function quizFallbackHook(vertical: Vertical): string {
 }
 
 function hashtags(vertical: Vertical, extra: string[] = []): string[] {
-  return [...new Set([...VERTICAL_HASHTAGS[vertical], ...extra, ...BRAND_HASHTAGS])].slice(0, 8);
+  return [...new Set([...verticalHashtags(vertical), ...extra, ...BRAND_HASHTAGS])].slice(0, 8);
+}
+
+/** Vertical + format markers, appended to every description and caption. */
+function markers(vertical: Vertical, format: keyof typeof FORMAT_MARKER): string {
+  return `${VERTICAL_MARKER[vertical]} ${FORMAT_MARKER[format]}`;
 }
 
 function truncate(text: string, max: number): string {
@@ -122,10 +153,10 @@ export function buildQuizMetadata(vertical: Vertical, question: string, gemini?:
     return {
       youtube: {
         title: truncate(gemini.youtubeTitle, 95),
-        description: `${gemini.youtubeDescription || question}\n\n${linkBlock()}\n\n${tags.join(' ')} ${FORMAT_MARKER.quiz}\n#Shorts`,
+        description: `${gemini.youtubeDescription || question}\n\n${linkBlock()}\n\n${tags.join(' ')} ${markers(vertical, 'quiz')}\n#Shorts`,
         tags: gemini.youtubeTags?.length ? gemini.youtubeTags : [...VERTICAL_KEYWORDS[vertical], ...BRAND_KEYWORDS],
       },
-      instagram: { caption: `${gemini.instagramCaption}\n\n${linkBlock()}\n\n${igHashtags.join(' ')} ${FORMAT_MARKER.quiz}` },
+      instagram: { caption: `${gemini.instagramCaption}\n\n${linkBlock()}\n\n${igHashtags.join(' ')} ${markers(vertical, 'quiz')}` },
     };
   }
 
@@ -138,7 +169,7 @@ export function buildQuizMetadata(vertical: Vertical, question: string, gemini?:
     '',
     linkBlock(),
     '',
-    `${tags.join(' ')} ${FORMAT_MARKER.quiz}`,
+    `${tags.join(' ')} ${markers(vertical, 'quiz')}`,
   ].join('\n');
 
   return {
@@ -147,7 +178,7 @@ export function buildQuizMetadata(vertical: Vertical, question: string, gemini?:
       description: `${description}\n#Shorts`, // hints YouTube's Shorts classifier alongside the 9:16/<=3min signal
       tags: [...VERTICAL_KEYWORDS[vertical], ...BRAND_KEYWORDS, 'mcq', 'quiz', 'exam preparation'],
     },
-    instagram: { caption: `${title}\n\n${linkBlock()}\n\n${tags.join(' ')} ${FORMAT_MARKER.quiz}` },
+    instagram: { caption: `${title}\n\n${linkBlock()}\n\n${tags.join(' ')} ${markers(vertical, 'quiz')}` },
   };
 }
 
@@ -155,6 +186,19 @@ export function buildQuizMetadata(vertical: Vertical, question: string, gemini?:
  * when the article has it; falls back to the fixed deterministic metadata below otherwise
  * (e.g. articles generated before this field existed, or where Gemini omitted it).
  * `blogUrl` (derived from the headline slug by renderNewsRecap.ts) lands in the link block. */
+/** Partner platform as stored on the article doc (`videoPartners`) by the
+ *  private repo's Blog Bot — links/codes live in website/lib/partners.ts there. */
+export type VideoPartner = { id?: string; name: string; code: string; frameLine: string; url: string };
+
+const PARTNER_DISCLOSURE = 'Partner links — we may earn a referral reward, at no extra cost to you.';
+
+/** YouTube-only block under the brand links. Instagram captions never get it. */
+function partnerBlock(partners?: VideoPartner[]): string {
+  if (!partners?.length) return '';
+  const lines = partners.map((p) => `• ${p.name} — ${p.frameLine} · referral code ${p.code}: ${p.url}`);
+  return `\n\n🎯 Selection ka Formula (partner links):\n💸 Max discount ke liye ye referral codes use karo:\n${lines.join('\n')}\n${PARTNER_DISCLOSURE}`;
+}
+
 export function buildNewsMetadata(
   vertical: Vertical,
   headline: string,
@@ -162,8 +206,10 @@ export function buildNewsMetadata(
   geminiMeta?: ArticleVideoMeta,
   blogUrl?: string,
   format: 'reel' | 'landscape' = 'reel',
+  partners?: VideoPartner[],
 ): UploadMetadata {
   const isLandscape = format === 'landscape';
+  const partnerText = isLandscape ? '' : partnerBlock(partners);
 
   // Compute chapter timestamps for landscape long-form
   let chaptersText = '';
@@ -181,14 +227,14 @@ export function buildNewsMetadata(
 
   if (geminiMeta?.youtubeTitle && geminiMeta?.instagramCaption) {
     const igHashtags = (geminiMeta.instagramHashtags?.length ? geminiMeta.instagramHashtags : hashtags(vertical)).slice(0, 5);
-    const ytDesc = `${geminiMeta.youtubeDescription || headline}${chaptersText}\n\n${linkBlock(blogUrl)}\n\n${FORMAT_MARKER.news}${isLandscape ? '' : '\n#Shorts'}`;
+    const ytDesc = `${geminiMeta.youtubeDescription || headline}${chaptersText}\n\n${linkBlock(blogUrl)}${partnerText}\n\n${hashtags(vertical, ['#ExamNews']).join(' ')} ${markers(vertical, 'news')}${isLandscape ? '' : '\n#Shorts'}`;
     return {
       youtube: {
         title: truncate(geminiMeta.youtubeTitle, 95),
         description: ytDesc,
         tags: geminiMeta.youtubeTags?.length ? geminiMeta.youtubeTags : [...VERTICAL_KEYWORDS[vertical], ...BRAND_KEYWORDS],
       },
-      instagram: { caption: `${geminiMeta.instagramCaption}\n\n📌 Save this reel so you don't miss the deadline!\n\n${linkBlock(blogUrl, 'instagram')}\n\n${igHashtags.join(' ')} ${FORMAT_MARKER.news}` },
+      instagram: { caption: `${geminiMeta.instagramCaption}\n\n📌 Save this reel so you don't miss the deadline!\n\n${linkBlock(blogUrl, 'instagram')}\n\n${igHashtags.join(' ')} ${markers(vertical, 'news')}` },
     };
   }
 
@@ -201,9 +247,9 @@ export function buildNewsMetadata(
     beatLines,
     chaptersText,
     '',
-    linkBlock(blogUrl),
+    `${linkBlock(blogUrl)}${partnerText}`,
     '',
-    `${tags.join(' ')} ${FORMAT_MARKER.news}`,
+    `${tags.join(' ')} ${markers(vertical, 'news')}`,
   ].filter(Boolean).join('\n');
 
   return {
@@ -212,7 +258,7 @@ export function buildNewsMetadata(
       description: `${description}${isLandscape ? '' : '\n#Shorts'}`,
       tags: [...VERTICAL_KEYWORDS[vertical], ...BRAND_KEYWORDS, 'exam news', 'recruitment notification'],
     },
-    instagram: { caption: `${title}\n\n📌 Save this reel to prepare later!\n\n${beatLines}\n\n${linkBlock(blogUrl, 'instagram')}\n\n${tags.join(' ')} ${FORMAT_MARKER.news}` },
+    instagram: { caption: `${title}\n\n📌 Save this reel to prepare later!\n\n${beatLines}\n\n${linkBlock(blogUrl, 'instagram')}\n\n${tags.join(' ')} ${markers(vertical, 'news')}` },
   };
 }
 
@@ -237,7 +283,7 @@ export function buildMemeMetadata(vertical: Vertical, template: string, topic: s
     '',
     linkBlock(),
     '',
-    `${tags.join(' ')} ${FORMAT_MARKER.meme}`,
+    `${tags.join(' ')} ${markers(vertical, 'meme')}`,
   ].join('\n');
 
   return {
@@ -247,7 +293,7 @@ export function buildMemeMetadata(vertical: Vertical, template: string, topic: s
       tags: [...VERTICAL_KEYWORDS[vertical], ...BRAND_KEYWORDS, 'exam memes', 'study memes', 'indian exam memes', template.toLowerCase()],
     },
     instagram: {
-      caption: `If you know, you know 😭\n${subject}\n\n${linkBlock()}\n\n${tags.slice(0, 5).join(' ')} ${FORMAT_MARKER.meme}`,
+      caption: `If you know, you know 😭\n${subject}\n\n${linkBlock()}\n\n${tags.slice(0, 5).join(' ')} ${markers(vertical, 'meme')}`,
     },
   };
 }

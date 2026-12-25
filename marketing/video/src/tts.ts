@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { EdgeTTS } from 'node-edge-tts';
 import { parseFile } from 'music-metadata';
+import { hinglishEnabled } from './hinglish';
 
 const NARRATION_SUBDIR = 'audio/narration';
 const NARRATION_DIR = path.join(process.cwd(), 'public', NARRATION_SUBDIR);
@@ -28,11 +29,18 @@ const EDGE_HINDI_VOICE = 'hi-IN-SwaraNeural';
 const GEMINI_TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const GEMINI_TTS_SAMPLE_RATE = 24000;
 const GEMINI_MAX_CONCURRENT = 3;
+// The preview TTS model regularly takes 20-30s under load; 25s aborted good calls.
+const GEMINI_TTS_TIMEOUT_MS = Number(process.env.GEMINI_TTS_TIMEOUT_MS || 45_000);
 
 const SARVAM_TTS_URL = 'https://api.sarvam.ai/text-to-speech';
 const SARVAM_MAX_CHARS = 2400;
 
-export type NarrationClip = { src: string; durationSec: number };
+/** Which synthesizer produced a clip, best first. Used to keep ONE voice per
+ * video — see synthesizeNarrationSet(). */
+export type TtsEngine = 'sarvam' | 'gemini' | 'edge' | 'google';
+const ENGINE_TIER: Record<TtsEngine, number> = { sarvam: 0, gemini: 1, edge: 2, google: 3 };
+
+export type NarrationClip = { src: string; durationSec: number; engine?: TtsEngine };
 export type SpeakerRole = 'arjun' | 'priya' | 'narrator';
 
 const PRONUNCIATION_FIXES: [RegExp, string][] = [
@@ -147,7 +155,7 @@ async function synthesizeWithGemini(
               },
             },
           }),
-          signal: AbortSignal.timeout(25_000),
+          signal: AbortSignal.timeout(GEMINI_TTS_TIMEOUT_MS),
         });
 
         const data = (await res.json().catch(() => ({}))) as {
@@ -237,8 +245,15 @@ async function synthesizeWithSarvam(
   return { src: `${NARRATION_SUBDIR}/${name}.wav`, durationSec };
 }
 
+/** Hindi voices whenever Hinglish narration is on, not per line: picking by
+ * "does THIS line contain Devanagari" swapped hi-IN/en-IN voices mid-video
+ * (English hook line vs Hinglish beats). hi-IN voices read Latin terms fine. */
+function useHindiVoice(text: string): boolean {
+  return hasDevanagari(text) || hinglishEnabled();
+}
+
 function edgeVoiceFor(text: string, speaker?: SpeakerRole): string {
-  const hindi = hasDevanagari(text);
+  const hindi = useHindiVoice(text);
   if (speaker === 'arjun') return hindi ? 'hi-IN-MadhurNeural' : 'en-IN-PrabhatNeural';
   if (speaker === 'priya') return hindi ? EDGE_HINDI_VOICE : 'en-IN-NeerjaNeural';
   return hindi ? EDGE_HINDI_VOICE : DEFAULT_VOICE;
@@ -278,7 +293,7 @@ function splitTtsChunks(text: string, maxLen: number = 175): string[] {
 async function synthesizeWithGoogleTts(text: string, name: string): Promise<NarrationClip> {
   const chunks = splitTtsChunks(text, 175);
   const buffers: Buffer[] = [];
-  const tl = hasDevanagari(text) ? 'hi' : 'en-IN';
+  const tl = useHindiVoice(text) ? 'hi' : 'en-IN';
   for (const chunk of chunks) {
     const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=${tl}&client=tw-ob`;
     const res = await fetch(url, {
@@ -314,14 +329,25 @@ async function readCachedClip(cachedName: string, ext: 'wav' | 'mp3'): Promise<N
   return null;
 }
 
+export type SynthesizeOptions = {
+  /** Skip every engine better than this one. synthesizeNarrationSet() uses it
+   * to re-voice clips down to the worst engine a video needed. */
+  minEngine?: TtsEngine;
+};
+
 export async function synthesizeNarration(
   text: string,
   name: string,
   speaker?: SpeakerRole,
+  opts: SynthesizeOptions = {},
 ): Promise<NarrationClip | null> {
   const cleaned = fixPronunciation(text.replace(/\s+/g, ' ').trim());
   if (!cleaned) return null;
   mkdirSync(NARRATION_DIR, { recursive: true });
+
+  const minTier = opts.minEngine ? ENGINE_TIER[opts.minEngine] : 0;
+  const allowed = (engine: TtsEngine) => ENGINE_TIER[engine] >= minTier;
+  const tag = (clip: NarrationClip, engine: TtsEngine): NarrationClip => ({ ...clip, engine });
 
   const hasGemini = getGeminiKeys().length > 0;
   const sarvamKey = process.env.SARVAM_API_KEY;
@@ -333,53 +359,113 @@ export async function synthesizeNarration(
     .update(`gemini_${GEMINI_TTS_MODEL}_${geminiVoice}_${cleaned}`)
     .digest('hex')
     .slice(0, 16);
+  const edgeVoice = edgeVoiceFor(cleaned, speaker);
   const fallbackHash = crypto
     .createHash('sha256')
-    .update(`${speaker || 'default'}_${DEFAULT_VOICE}_${cleaned}`)
+    .update(`${speaker || 'default'}_${edgeVoice}_${cleaned}`)
     .digest('hex')
     .slice(0, 16);
 
   // 1. Optional Sarvam override (only if explicitly requested via TTS_PRIMARY=sarvam)
-  if (sarvamFirst && sarvamKey) {
+  if (sarvamFirst && sarvamKey && allowed('sarvam')) {
     const sarvamHash = crypto
       .createHash('sha256')
       .update(`sarvam_${speaker || 'default'}_${process.env.SARVAM_VOICE || 'default'}_${cleaned}`)
       .digest('hex')
       .slice(0, 16);
     const cachedSarvam = await readCachedClip(`${name}_${sarvamHash}`, 'wav');
-    if (cachedSarvam) return cachedSarvam;
+    if (cachedSarvam) return tag(cachedSarvam, 'sarvam');
     try {
-      return await synthesizeWithSarvam(cleaned, `${name}_${sarvamHash}`, sarvamKey, speaker);
+      return tag(await synthesizeWithSarvam(cleaned, `${name}_${sarvamHash}`, sarvamKey, speaker), 'sarvam');
     } catch (e) {
       console.warn(`[tts] Sarvam "${name}" failed — falling back to Gemini TTS: ${(e as Error).message}`);
     }
   }
 
   // 2. Primary: Gemini AI TTS (rotated GEMINI_API_KEYS -> .wav)
-  if (hasGemini) {
+  if (hasGemini && allowed('gemini')) {
     const cachedGemini = await readCachedClip(`${name}_${geminiHash}`, 'wav');
-    if (cachedGemini) return cachedGemini;
+    if (cachedGemini) return tag(cachedGemini, 'gemini');
     try {
-      return await synthesizeWithGemini(cleaned, `${name}_${geminiHash}`, speaker);
+      return tag(await synthesizeWithGemini(cleaned, `${name}_${geminiHash}`, speaker), 'gemini');
     } catch (e) {
       console.warn(`[tts] Gemini TTS "${name}" failed — falling back to Edge TTS: ${(e as Error).message}`);
     }
   }
 
   // 3. Secondary: Microsoft Edge TTS (.mp3)
-  const cachedFallback = await readCachedClip(`${name}_${fallbackHash}`, 'mp3');
-  if (cachedFallback) return cachedFallback;
-  try {
-    return await synthesizeWithEdge(cleaned, `${name}_${fallbackHash}`, speaker);
-  } catch (e) {
-    console.warn(`[tts] Edge TTS "${name}" failed — falling back to Google TTS: ${(e as Error).message}`);
+  if (allowed('edge')) {
+    const cachedFallback = await readCachedClip(`${name}_${fallbackHash}`, 'mp3');
+    if (cachedFallback) return tag(cachedFallback, 'edge');
+    try {
+      return tag(await synthesizeWithEdge(cleaned, `${name}_${fallbackHash}`, speaker), 'edge');
+    } catch (e) {
+      console.warn(`[tts] Edge TTS "${name}" failed — falling back to Google TTS: ${(e as Error).message}`);
+    }
   }
 
-  // 4. Tertiary: Google translate_tts (.mp3)
+  // 4. Tertiary: Google translate_tts (.mp3) — own cache name, so a cached
+  // Google clip is never mistaken for an Edge one.
+  const cachedGoogle = await readCachedClip(`${name}_${fallbackHash}_g`, 'mp3');
+  if (cachedGoogle) return tag(cachedGoogle, 'google');
   try {
-    return await synthesizeWithGoogleTts(cleaned, `${name}_${fallbackHash}`);
+    return tag(await synthesizeWithGoogleTts(cleaned, `${name}_${fallbackHash}_g`), 'google');
   } catch (e) {
     console.warn(`[tts] Narration "${name}" failed — continuing silent: ${(e as Error).message}`);
     return null;
   }
+}
+
+export type NarrationRequest = { text: string | null | undefined; name: string };
+
+/**
+ * Voices every line of ONE video with the same engine (hence the same voice).
+ *
+ * synthesizeNarration() falls back per clip, so a video whose Gemini quota ran
+ * out halfway used to ship Gemini → Edge → Google voices back to back — three
+ * different people narrating one 30s Short. Here, once every clip is done:
+ *   1. clips that fell to a worse engine are retried ONCE from the top — most
+ *      falls are transient (Gemini timeouts), and downgrading the whole video
+ *      to the robotic Google voice over one slow call is the worst outcome;
+ *   2. if voices still differ, the better clips are re-voiced down to the worst
+ *      engine used. Re-voicing can itself fall further (Edge 403 → Google), so
+ *      it loops until the set agrees.
+ * Order of the result matches `items`.
+ */
+export async function synthesizeNarrationSet(
+  items: NarrationRequest[],
+  speaker?: SpeakerRole,
+): Promise<(NarrationClip | null)[]> {
+  const run = (item: NarrationRequest, minEngine?: TtsEngine) =>
+    item.text?.trim() ? synthesizeNarration(item.text, item.name, speaker, { minEngine }) : Promise.resolve(null);
+
+  let clips = await Promise.all(items.map((item) => run(item)));
+
+  const tierOf = (c: NarrationClip | null) => (c?.engine ? ENGINE_TIER[c.engine] : Infinity);
+  const best = Math.min(...clips.map(tierOf));
+  const fallen = clips.map((c, i) => (c?.engine && tierOf(c) > best ? i : -1)).filter((i) => i >= 0);
+  if (Number.isFinite(best) && fallen.length > 0) {
+    console.warn(`[tts] ${fallen.length} clip(s) fell back — retrying them once before unifying voices.`);
+    const retried = await Promise.all(fallen.map((i) => run(items[i]!)));
+    clips = clips.map((c, i) => {
+      const k = fallen.indexOf(i);
+      const r = k >= 0 ? retried[k] : null;
+      return r && tierOf(r) < tierOf(c) ? r : c;
+    });
+  }
+
+  for (let pass = 0; pass < 3; pass++) {
+    const engines = clips.filter((c): c is NarrationClip => !!c?.engine).map((c) => c.engine!);
+    if (engines.length === 0) break;
+    const worst = engines.reduce((a, b) => (ENGINE_TIER[b] > ENGINE_TIER[a] ? b : a));
+    const mismatched = clips.map((c, i) => (c?.engine && c.engine !== worst ? i : -1)).filter((i) => i >= 0);
+    if (mismatched.length === 0) break;
+    console.warn(`[tts] Mixed voices in one video (${[...new Set(engines)].join(', ')}) — re-voicing ${mismatched.length} clip(s) with ${worst}.`);
+    const redone = await Promise.all(mismatched.map((i) => run(items[i]!, worst)));
+    clips = clips.map((c, i) => {
+      const k = mismatched.indexOf(i);
+      return k >= 0 ? redone[k] ?? c : c;
+    });
+  }
+  return clips;
 }
