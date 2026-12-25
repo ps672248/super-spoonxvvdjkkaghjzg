@@ -146,6 +146,10 @@ export async function publish(
   gate: boolean = PUBLISH,
   format: 'reel' | 'landscape' = 'reel',
   instaFilePath?: string,
+  /** Per-platform switches; both default on. Marketing reels pass
+   * { youtube: false } — app-promo Shorts earned ~0 views and dragged the
+   * channel down, so they go to Instagram only. */
+  platforms: PublishPlatforms = {},
 ): Promise<PublishResult> {
   if (!gate) {
     console.log(`[video] PUBLISH not set — leaving ${path.basename(filePath)} as a local/artifact file only.`);
@@ -153,8 +157,11 @@ export async function publish(
   }
 
   const links: PublishResult = {};
+  const toYouTube = platforms.youtube !== false;
+  const toInstagram = platforms.instagram !== false;
 
-  try {
+  if (!toYouTube) console.log(`[video] YouTube disabled for ${path.basename(filePath)} — skipping upload.`);
+  if (toYouTube) try {
     const id = await uploadYouTubeShort(filePath, meta.youtube);
     if (format === 'landscape') {
       links.youtubeUrl = `https://youtube.com/watch?v=${id}`;
@@ -177,7 +184,7 @@ export async function publish(
 
   // Instagram Reels: Path 2 (Staged on Cloudinary for 1-tap mobile share with real trending song)
   // or Path 1 (Auto-published via API with embedded audio unless explicitly disabled with IG_AUTO_PUBLISH=false)
-  if (format === 'reel') {
+  if (format === 'reel' && toInstagram) {
     const uploadPath = (instaFilePath && existsSync(instaFilePath)) ? instaFilePath : filePath;
     const shouldAutoPublish = process.env.IG_AUTO_PUBLISH !== 'false';
 
@@ -223,8 +230,16 @@ export async function publish(
  * leaving the output unset otherwise — means any failure anywhere in the job
  * step wins, regardless of write order.
  */
-export function flagUploadFailureForCI(links: PublishResult, gate: boolean = PUBLISH): void {
-  if (gate && links.youtubeUrl && links.instagramUrl) return; // fully succeeded — nothing to flag
+export type PublishPlatforms = { youtube?: boolean; instagram?: boolean };
+
+export function flagUploadFailureForCI(
+  links: PublishResult,
+  gate: boolean = PUBLISH,
+  platforms: PublishPlatforms = {},
+): void {
+  const youtubeOk = platforms.youtube === false || !!links.youtubeUrl;
+  const instagramOk = platforms.instagram === false || !!links.instagramUrl || !!links.instagramStagedVideoUrl;
+  if (gate && youtubeOk && instagramOk) return; // every enabled platform succeeded — nothing to flag
   const outputFile = process.env.GITHUB_OUTPUT;
   if (outputFile) appendFileSync(outputFile, 'upload_failed=true\n');
 }

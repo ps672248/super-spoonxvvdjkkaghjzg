@@ -24,6 +24,7 @@ import {
 import {
   ALERT_BLIP_FILE,
   BGM_FILE,
+  BGM_CORPORATE_FILE,
   DING_FILE,
   HOOK_BOOM_FILE,
   PHONE_BUZZ_FILE,
@@ -74,6 +75,8 @@ export type MarketingReelProps = {
   scenes: MarketingSceneBeat[];
   narration?: MarketingNarration;
   hasBgm?: boolean;
+  /** Corporate bed (public/audio/bgm_corporate.mp3) — preferred over BGM_FILE when present. */
+  hasCorporateBgm?: boolean;
   hasOutro?: boolean;
   hasSfx?: boolean;
   telegram?: TelegramCta;
@@ -362,6 +365,7 @@ export const MarketingReel: React.FC<MarketingReelProps> = ({
   scenes,
   narration,
   hasBgm,
+  hasCorporateBgm = false,
   hasOutro,
   hasSfx,
   telegram,
@@ -399,7 +403,9 @@ export const MarketingReel: React.FC<MarketingReelProps> = ({
         />
       ) : null}
 
-      {hasBgm && <Audio src={staticFile(BGM_FILE)} loop volume={hasNarration ? 0.14 : 0.30} />}
+      {(hasBgm || hasCorporateBgm) && (
+        <Audio src={staticFile(hasCorporateBgm ? BGM_CORPORATE_FILE : BGM_FILE)} loop volume={hasNarration ? 0.14 : 0.30} />
+      )}
 
       {/* Procedural SFX Layer */}
       {hasSfx && (

@@ -37,7 +37,7 @@ import type { InstaFrameData, NewsRecapSingleFrameProps } from './NewsRecapSingl
 import type { TelegramCta } from './Brand';
 import { buildNewsMetadata, type UploadMetadata } from './metadata';
 import { hinglishEnabled, toHinglish } from './hinglish';
-import { synthesizeNarration } from './tts';
+import { synthesizeNarrationSet, type SpeakerRole } from './tts';
 import { audioFlags, flagUploadFailureForCI, OUTPUT_DIR, PUBLIC_DIR, publish, renderComposition, renderCoverStill, type PublishResult } from './renderShared';
 import { cleanupOldCloudinaryArtifacts } from './cloudinaryCleanup';
 import { cadenceForClip } from './dynamicScript';
@@ -142,15 +142,16 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
   // else one toHinglish() fallback call (per-line fallback to English).
   const resolved = resolveBeats(beats);
   const headlineSpeech = `${hookLine ? `${hookLine}. ` : ''}${headline}`;
-  const nHeadline = await synthesizeNarration(headlineSpeech, 'news-headline');
 
-  const spokenBeatLines: (string | null)[] = [];
-  const nBeats = await Promise.all(
+  // The on-screen host decides the voice: Arjun (male) on news, Priya on
+  // strategy. Before, no speaker was passed, so Arjun spoke in the default
+  // female narrator voice.
+  const character: 'arjun' | 'priya' = isStrategy ? 'priya' : 'arjun';
+  const speaker: SpeakerRole = character;
+
+  const spokenBeatLines: (string | null)[] = await Promise.all(
     resolved.map(async (beat, i) => {
-      if (beat.noAudio || !beat.text?.trim()) {
-        spokenBeatLines[i] = null;
-        return null;
-      }
+      if (beat.noAudio || !beat.text?.trim()) return null;
       let line = beat.spokenText?.trim() || beat.text;
       if (!beat.spokenText && hinglishEnabled()) {
         if (videoMeta?.hinglishBeats?.[i]) {
@@ -160,35 +161,49 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
           line = h[0] ?? line;
         }
       }
-      spokenBeatLines[i] = line;
-      return synthesizeNarration(line, `news-beat-${i}`);
+      return line;
     }),
   );
+
+  // Spoken CTA over the outro. Sound-on is the default for a first Reels view,
+  // and a spoken line converts where an on-screen pill gets skipped.
+  // Headline, beats and CTA are voiced as ONE set so the whole video keeps a
+  // single engine/voice even when Gemini quota runs out mid-render.
+  const [nHeadline, ...rest] = await synthesizeNarrationSet(
+    [
+      { text: headlineSpeech, name: 'news-headline' },
+      ...spokenBeatLines.map((line, i) => ({ text: line, name: `news-beat-${i}` })),
+      { text: spokenCta, name: 'news-cta' },
+    ],
+    speaker,
+  );
+  const nBeats = rest.slice(0, spokenBeatLines.length);
+  const nCta = rest[spokenBeatLines.length] ?? null;
 
   const narration: NewsNarration = {
     headline: nHeadline,
     beats: nBeats,
     headlineCadence: cadenceForClip(nHeadline, headlineSpeech, PUBLIC_DIR),
     beatCadences: nBeats.map((clip, i) => cadenceForClip(clip, spokenBeatLines[i] ?? null, PUBLIC_DIR)),
+    cta: nCta,
   };
-  console.log(`[news-recap] Narration — headline:${!!nHeadline} beats:${nBeats.map((n) => !!n).join(',')}`);
-
-  // Spoken CTA over the outro. Sound-on is the default for a first Reels view,
-  // and a spoken line converts where an on-screen pill gets skipped.
-  const nCta = await synthesizeNarration(spokenCta, 'news-cta');
-  narration.cta = nCta;
+  const voices = [nHeadline, ...nBeats, nCta].filter(Boolean).map((c) => c!.engine);
+  console.log(`[news-recap] Narration (${speaker}, ${[...new Set(voices)].join('/') || 'silent'}) — headline:${!!nHeadline} beats:${nBeats.map((n) => !!n).join(',')}`);
   console.log(`[news-recap] Spoken CTA (${telegram && isStrategy ? 'telegram' : 'full-story'}): ${!!nCta}`);
 
   const compositionId = format === 'landscape' ? 'NewsRecapLandscape' : 'NewsRecap';
   console.log(`[news-recap] Bundling Remotion project for ${compositionId} (${format})...`);
-  const bundleLocation = await bundle({ entryPoint: path.join(process.cwd(), 'src', 'index.ts') });
-
+  // audioFlags() also writes the procedural SFX into public/ — it must run
+  // BEFORE bundle() copies public/, or a fresh checkout (every CI run) bundles
+  // without them and the render 404s on audio/sfx/hook-boom.wav.
   const { hasNewsBgm, hasInstaTrendingBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx } = audioFlags();
+  const bundleLocation = await bundle({ entryPoint: path.join(process.cwd(), 'src', 'index.ts') });
   console.log(`[news-recap] Audio available — newsBgm:${hasNewsBgm} instaBgm:${hasInstaTrendingBgm} outro:${hasOutro} sfx:${hasSfx}`);
 
   const normalizedKind =
     kind === 'strategy' || kind === 'experience' || kind === 'marketing' ? kind : 'news';
 
+  console.log(`[news-recap] BGM mood: ${normalizedKind === 'strategy' || normalizedKind === 'experience' ? (hasMotivationBgm ? 'motivation' : 'motivation→bgm.mp3 fallback') : 'breaking_news'}`);
   const newsProps: NewsRecapProps = {
     vertical,
     headline,
@@ -197,7 +212,11 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
     narration,
     format,
     videoKind: normalizedKind,
-    character: isStrategy ? 'priya' : 'arjun',
+    // Same rule as dynamicScript.ts: evergreen strategy/experience videos get
+    // the motivation bed, everything else the breaking-news bed. NewsRecap
+    // falls back to bgm.mp3 if the mood track is missing.
+    bgmMood: normalizedKind === 'strategy' || normalizedKind === 'experience' ? 'motivation' : 'breaking_news',
+    character,
     hasBgm: hasNewsBgm,
     hasMotivationBgm,
     hasCorporateBgm,

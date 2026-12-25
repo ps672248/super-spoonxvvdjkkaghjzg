@@ -22,7 +22,7 @@ on:
         required: false
         default: ''
       publish:
-        description: 'Upload to YouTube Shorts & Instagram Reels? (true/false). Blank uses MARKETING_PUBLISH repo variable.'
+        description: 'Upload to Instagram Reels? (true/false). Blank uses MARKETING_PUBLISH repo variable. YouTube is off unless repo variable MARKETING_YOUTUBE=true.'
         required: false
         default: ''
       force:
@@ -77,6 +77,8 @@ jobs:
           MARKETING_SETTING: ${{ github.event.inputs.setting }}
           MARKETING_PAUSE: ${{ vars.MARKETING_PAUSE || secrets.MARKETING_PAUSE || '' }}
           PUBLISH: ${{ github.event.inputs.publish || vars.MARKETING_PUBLISH || secrets.MARKETING_PUBLISH || 'false' }}
+          # Marketing reels are Instagram-only by default (promo Shorts got ~0 YouTube views).
+          MARKETING_YOUTUBE: ${{ vars.MARKETING_YOUTUBE || 'false' }}
           FORCE: ${{ github.event.inputs.force || (github.event_name == 'workflow_dispatch' && 'true') || 'false' }}
         run: npm run render:marketing
 

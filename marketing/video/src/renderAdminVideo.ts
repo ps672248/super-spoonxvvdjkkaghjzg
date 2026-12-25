@@ -25,9 +25,10 @@ import { bundle } from '@remotion/bundler';
 import type { Vertical } from './fetchContent';
 import { resolveBeats, type Beat, type NewsNarration } from './NewsRecap';
 import { hinglishEnabled, toHinglish } from './hinglish';
-import { synthesizeNarration } from './tts';
+import { synthesizeNarrationSet } from './tts';
 import { audioFlags, OUTPUT_DIR, PUBLIC_DIR, renderComposition, renderCoverStill } from './renderShared';
 import { cadenceForClip } from './dynamicScript';
+import { ensureProceduralSfx } from './sfxSynth';
 import { readArticle, stageAdminDualVideos, stageAdminVideo, updateArticleVideo, type VideoBeat, type VideoMeta } from './adminVideoApproval';
 
 async function fail(slug: string, message: string): Promise<never> {
@@ -63,23 +64,26 @@ async function prepareNarration(
   const resolved = resolveBeats(normalizeBeatRows(beats) || []);
 
   const headlineSpeech = `${hookLine ? `${hookLine}. ` : ''}${headline}`;
-  const nHeadline = await synthesizeNarration(headlineSpeech, `admin-${format}-headline`);
 
-  const spokenBeatLines: (string | null)[] = [];
-  const nBeats = await Promise.all(
-    resolved.map(async (beat, i) => {
-      if (beat.noAudio || !beat.text?.trim()) {
-        spokenBeatLines[i] = null;
-        return null;
-      }
+  const spokenBeatLines: (string | null)[] = await Promise.all(
+    resolved.map(async (beat) => {
+      if (beat.noAudio || !beat.text?.trim()) return null;
       let line = beat.text;
       if (hinglishEnabled()) {
         const h = await toHinglish([line]);
         line = h[0] ?? line;
       }
-      spokenBeatLines[i] = line;
-      return synthesizeNarration(line, `admin-${format}-beat-${i}`);
+      return line;
     }),
+  );
+  // NewsRecap's default on-screen host is Arjun — voice him with the male
+  // voice, and keep one engine for the whole video (see synthesizeNarrationSet).
+  const [nHeadline, ...nBeats] = await synthesizeNarrationSet(
+    [
+      { text: headlineSpeech, name: `admin-${format}-headline` },
+      ...spokenBeatLines.map((line, i) => ({ text: line, name: `admin-${format}-beat-${i}` })),
+    ],
+    'arjun',
   );
   const narration: NewsNarration = {
     headline: nHeadline,
@@ -170,6 +174,8 @@ async function main() {
 
     // 2. Bundle Remotion project with all generated audio present in public/
     console.log(`[admin-video-render] Bundling Remotion project...`);
+    // Procedural SFX must be on disk before bundle() copies public/.
+    ensureProceduralSfx(PUBLIC_DIR);
     const bundleLocation = await bundle({ entryPoint: path.join(process.cwd(), 'src', 'index.ts') });
 
     // 3. Render compositions and stage

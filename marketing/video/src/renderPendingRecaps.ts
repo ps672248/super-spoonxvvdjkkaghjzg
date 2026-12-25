@@ -44,6 +44,9 @@ import type { TelegramCta } from './Brand';
 import { renderOneRecap } from './renderNewsRecap';
 import { cleanupOldCloudinaryArtifacts } from './cloudinaryCleanup';
 
+/** Off by default — see the format choice in main(). */
+const LONG_FORM_ENABLED = process.env.NEWS_RECAP_LONG_FORM === 'true';
+
 const ARTICLES_COLLECTION = 'articles';
 const TARGET_DATE = process.env.RECAP_TARGET_DATE || new Date().toISOString().slice(0, 10);
 
@@ -140,8 +143,13 @@ async function main() {
   let rendered = 0;
   for (const article of candidates) {
     const vertical = resolveArticleVertical(article)!;
-    const format = article.videoFormat || 'both';
-    console.log(`[render-pending] Rendering: articles/${article.id} ("${article.title.slice(0, 60)}") [format: ${format}]`);
+    // Long-form (16:9) news recaps are switched off: they doubled the TTS calls
+    // (burning Gemini quota mid-video) and added uploads nobody watched. Every
+    // article — including ones Blog Bot already queued as 'both' — renders the
+    // 9:16 reel only. NEWS_RECAP_LONG_FORM=true brings 'both'/'landscape' back.
+    const requestedFormat = article.videoFormat || 'reel';
+    const format: 'reel' | 'landscape' | 'both' = LONG_FORM_ENABLED ? requestedFormat : 'reel';
+    console.log(`[render-pending] Rendering: articles/${article.id} ("${article.title.slice(0, 60)}") [format: ${format}${format !== requestedFormat ? `, requested ${requestedFormat}` : ''}]`);
 
     try {
       const videoLinks: Record<string, string> = {};
@@ -186,10 +194,15 @@ async function main() {
           if (!videoLinks.youtube) videoLinks.youtube = landscapeLinks.youtubeUrl;
         }
       } else {
-        // Render single requested format
-        const rawTargetBeats = (format === 'landscape' ? article.landscapeBeats : article.reelBeats) || article.videoBeats!;
+        // Render single format. Reel falls back to landscapeBeats only when an
+        // article has nothing else (e.g. an old landscape-only admin script).
+        const rawTargetBeats = format === 'landscape'
+          ? article.landscapeBeats || article.videoBeats
+          : article.reelBeats || article.videoBeats || article.landscapeBeats;
         const targetBeats = normalizeBeatRows(rawTargetBeats)!;
-        const targetMeta = (format === 'landscape' ? article.landscapeMeta : article.reelMeta) || article.videoMeta;
+        const targetMeta = format === 'landscape'
+          ? article.landscapeMeta || article.videoMeta
+          : article.reelMeta || article.videoMeta || article.landscapeMeta;
 
         const links = await renderOneRecap({
           vertical,
