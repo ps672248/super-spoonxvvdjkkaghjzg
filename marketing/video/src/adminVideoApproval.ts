@@ -65,6 +65,8 @@ export type VideoMeta = {
 export type VideoStaged = { videoUrl: string; videoPublicId: string; coverUrl?: string; coverPublicId?: string };
 
 export type ArticleDoc = {
+  /** Partner platforms for the reel's prep-stack frame (private repo: website/lib/partners.ts). */
+  videoPartners?: import('./metadata').VideoPartner[];
   title: string;
   relatedVertical?: 'engineering' | 'entrance' | 'govt' | 'college' | 'schooling';
   videoStatus?: VideoStatus;

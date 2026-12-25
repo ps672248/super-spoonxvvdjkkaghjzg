@@ -20,6 +20,8 @@
  *   videoBeats    Beat[] — required, articles without it never got a video
  *   videoMeta     ArticleVideoMeta — optional
  *   videoTelegram TelegramCta — optional, this exam's Telegram CTA if it has one
+ *   videoPartners VideoPartner[] — optional, partner platforms for the reel's
+ *                 prep-stack frame + YouTube description (govt/engineering only)
  *   videoKind     string — optional, 'strategy' picks the Telegram CTA over the
  *                 full-story one (see renderNewsRecap.ts's spokenCta)
  *
@@ -41,6 +43,7 @@ import type { ArticleVideoMeta, Vertical } from './fetchContent';
 import type { Beat } from './NewsRecap';
 import type { InstaFrameData } from './NewsRecapSingleFrame';
 import type { TelegramCta } from './Brand';
+import type { VideoPartner } from './metadata';
 import { renderOneRecap } from './renderNewsRecap';
 import { cleanupOldCloudinaryArtifacts } from './cloudinaryCleanup';
 
@@ -86,6 +89,7 @@ interface PendingArticleDoc {
   videoTelegram?: TelegramCta;
   videoKind?: string;
   instaFrame?: InstaFrameData;
+  videoPartners?: VideoPartner[];
 }
 
 function resolveArticleVertical(doc: PendingArticleDoc): Vertical | undefined {
@@ -171,6 +175,7 @@ async function main() {
           format: 'reel',
           kind: article.videoKind,
           instaFrame: article.instaFrame,
+          partners: article.videoPartners,
         });
         if (reelLinks.youtubeUrl) {
           videoLinks.youtube = reelLinks.youtubeUrl;
@@ -213,6 +218,7 @@ async function main() {
           format,
           kind: article.videoKind,
           instaFrame: article.instaFrame,
+          partners: article.videoPartners,
         });
         if (links.youtubeUrl) {
           videoLinks.youtube = links.youtubeUrl;

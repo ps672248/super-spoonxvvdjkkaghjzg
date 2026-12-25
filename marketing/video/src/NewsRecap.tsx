@@ -14,6 +14,7 @@ import { Audio } from '@remotion/media';
 import { CTAOutro, CTA_OUTRO_SECONDS, Header, fontFamily, type TelegramCta } from './Brand';
 import { LandscapeOutro } from './LandscapeOutro';
 import { KenBurns } from './Motion';
+import { PrepStackFrame, PREP_STACK_SECONDS_2, PREP_STACK_SECONDS_3, type PrepPartner } from './PrepStack';
 import { SceneBackground, resolveSceneTheme, type SceneTheme } from './SceneBackground';
 import {
   AnimatedCharacter,
@@ -88,6 +89,9 @@ export type NewsNarration = {
   beats?: (NarrationClip | null)[];
   /** One spoken CTA over the outro */
   cta?: NarrationClip | null;
+  /** Spoken line over the prep-stack frame (only when partners are shown) */
+  prepStack?: NarrationClip | null;
+  prepStackCadence?: number[] | null;
   /** Optional precomputed per-frame speech openness [0..1] for lip-sync */
   headlineCadence?: number[] | null;
   beatCadences?: (number[] | null)[];
@@ -113,6 +117,9 @@ export type NewsRecapProps = {
   fullStoryLabel?: string;
   telegram?: TelegramCta;
   duckOutroSting?: boolean;
+  /** Partner platforms for the "Selection ka Formula" frame before the outro.
+   *  Empty/absent = no frame (entrance/college/schooling, Instagram, landscape). */
+  partners?: PrepPartner[];
 };
 
 const FPS = 30;
@@ -182,12 +189,26 @@ export function outroFramesFor(narration?: NewsNarration): number {
   return Math.round(sec * FPS);
 }
 
+/** Prep-stack frame: 3s with one partner row, 3.5s with two, stretched to fit
+ *  its spoken line. 0 when there are no partners or the video is landscape. */
+export function prepStackFramesFor(
+  partners: PrepPartner[] | undefined,
+  narration?: NewsNarration,
+  format: 'reel' | 'landscape' = 'reel',
+): number {
+  if (!partners?.length || format === 'landscape') return 0;
+  const floor = partners.length >= 2 ? PREP_STACK_SECONDS_3 : PREP_STACK_SECONDS_2;
+  const clip = narration?.prepStack;
+  return Math.round(Math.max(floor, clip ? clip.durationSec + PAD_SEC : 0) * FPS);
+}
+
 export const calculateNewsRecapMetadata: CalculateMetadataFunction<NewsRecapProps> = ({ props }) => {
   const headlineLen = headlineFramesFor(props.narration);
   const totalBeatFrames = beatFramesFor(props.beats, props.narration).reduce((a, b) => a + b, 0);
   const outroLen = outroFramesFor(props.narration);
+  const stackLen = prepStackFramesFor(props.partners, props.narration, props.format);
   return {
-    durationInFrames: headlineLen + totalBeatFrames + outroLen,
+    durationInFrames: headlineLen + totalBeatFrames + stackLen + outroLen,
     props: { ...props, beats: resolveBeats(props.beats) },
   };
 };
@@ -987,6 +1008,7 @@ export const NewsRecap: React.FC<NewsRecapProps> = ({
   fullStoryLabel,
   telegram,
   duckOutroSting,
+  partners,
 }) => {
   const frame = useCurrentFrame();
   const resolvedBeats = resolveBeats(beats);
@@ -994,7 +1016,10 @@ export const NewsRecap: React.FC<NewsRecapProps> = ({
   const beatFrames = beatFramesFor(beats, narration);
   const outroLen = outroFramesFor(narration);
   const totalNonCta = headlineLen + beatFrames.reduce((a, b) => a + b, 0);
+  const stackLen = prepStackFramesFor(partners, narration, format);
+  const outroStart = totalNonCta + stackLen;
   const inCta = frame >= totalNonCta;
+  const inStack = inCta && frame < outroStart;
   const isLandscape = format === 'landscape';
 
   const resolvedScene = resolveSceneTheme(vertical, videoKind, scene);
@@ -1094,9 +1119,16 @@ export const NewsRecap: React.FC<NewsRecapProps> = ({
         ) : null,
       )}
 
+      {/* Prep-stack Narration */}
+      {stackLen > 0 && narration?.prepStack ? (
+        <Sequence from={totalNonCta} durationInFrames={stackLen} layout="none">
+          <Audio src={staticFile(narration.prepStack.src)} />
+        </Sequence>
+      ) : null}
+
       {/* Outro Narration */}
       {narration?.cta ? (
-        <Sequence from={totalNonCta} durationInFrames={outroLen} layout="none">
+        <Sequence from={outroStart} durationInFrames={outroLen} layout="none">
           <Audio src={staticFile(narration.cta.src)} />
         </Sequence>
       ) : null}
@@ -1135,8 +1167,17 @@ export const NewsRecap: React.FC<NewsRecapProps> = ({
             </Series.Sequence>
           ))}
         </Series>
+      ) : inStack ? (
+        <Sequence from={totalNonCta} durationInFrames={stackLen} layout="none">
+          <PrepStackFrame
+            partners={partners ?? []}
+            character={character}
+            speaking={Boolean(narration?.prepStack)}
+            cadence={narration?.prepStackCadence}
+          />
+        </Sequence>
       ) : (
-        <Sequence from={totalNonCta} durationInFrames={outroLen} layout="none">
+        <Sequence from={outroStart} durationInFrames={outroLen} layout="none">
           {isLandscape ? (
             <LandscapeOutro hasOutro={hasOutro} />
           ) : (

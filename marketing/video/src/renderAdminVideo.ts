@@ -29,6 +29,8 @@ import { synthesizeNarrationSet } from './tts';
 import { audioFlags, OUTPUT_DIR, PUBLIC_DIR, renderComposition, renderCoverStill } from './renderShared';
 import { cadenceForClip } from './dynamicScript';
 import { ensureProceduralSfx } from './sfxSynth';
+import type { VideoPartner } from './metadata';
+import { framePartners, prepStackLine, reelPartners } from './prepStackPartners';
 import { readArticle, stageAdminDualVideos, stageAdminVideo, updateArticleVideo, type VideoBeat, type VideoMeta } from './adminVideoApproval';
 
 async function fail(slug: string, message: string): Promise<never> {
@@ -59,7 +61,9 @@ async function prepareNarration(
   format: 'reel' | 'landscape',
   beats: VideoBeat[],
   videoMeta?: VideoMeta,
+  partners: VideoPartner[] = [],
 ): Promise<{ resolved: Beat[]; narration: NewsNarration; hookLine?: string }> {
+  const stackLine = prepStackLine(partners);
   const hookLine = videoMeta?.hookLine?.trim() || undefined;
   const resolved = resolveBeats(normalizeBeatRows(beats) || []);
 
@@ -78,18 +82,23 @@ async function prepareNarration(
   );
   // NewsRecap's default on-screen host is Arjun — voice him with the male
   // voice, and keep one engine for the whole video (see synthesizeNarrationSet).
-  const [nHeadline, ...nBeats] = await synthesizeNarrationSet(
+  const [nHeadline, ...rest] = await synthesizeNarrationSet(
     [
       { text: headlineSpeech, name: `admin-${format}-headline` },
       ...spokenBeatLines.map((line, i) => ({ text: line, name: `admin-${format}-beat-${i}` })),
+      { text: stackLine, name: `admin-${format}-prepstack-${partners.length}` },
     ],
     'arjun',
   );
+  const nBeats = rest.slice(0, spokenBeatLines.length);
+  const nPrepStack = rest[spokenBeatLines.length] ?? null;
   const narration: NewsNarration = {
     headline: nHeadline,
     beats: nBeats,
     headlineCadence: cadenceForClip(nHeadline, headlineSpeech, PUBLIC_DIR),
     beatCadences: nBeats.map((clip, i) => cadenceForClip(clip, spokenBeatLines[i] ?? null, PUBLIC_DIR)),
+    prepStack: nPrepStack,
+    prepStackCadence: cadenceForClip(nPrepStack, stackLine, PUBLIC_DIR),
   };
   return { resolved, narration, hookLine };
 }
@@ -105,10 +114,11 @@ async function renderPreparedFormat(
   narration: NewsNarration,
   hookLine?: string,
   thumbnail?: VideoMeta['thumbnail'],
+  partners: VideoPartner[] = [],
 ): Promise<{ videoPath: string; coverPath?: string }> {
   const compositionId = format === 'landscape' ? 'NewsRecapLandscape' : 'NewsRecap';
   const { hasNewsBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx } = audioFlags();
-  const newsProps = { vertical, headline, beats: resolved, hookLine, narration, format, hasBgm: hasNewsBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx, thumbnail };
+  const newsProps = { vertical, headline, beats: resolved, hookLine, narration, format, hasBgm: hasNewsBgm, hasMotivationBgm, hasCorporateBgm, hasOutro, hasSfx, thumbnail, partners: framePartners(partners) };
 
   const outFile = await renderComposition(
     bundleLocation, compositionId, newsProps,
@@ -139,6 +149,8 @@ async function main() {
     mkdirSync(OUTPUT_DIR, { recursive: true });
     const today = new Date().toISOString().slice(0, 10);
 
+    // Prep-stack partners (same gate as the daily news reel; reel only).
+    const reelPartnerList = reelPartners(vertical, 'reel', article!.videoPartners);
     const hasReelScript = !!(article!.reelBeats?.length || article!.videoBeats?.length);
     const hasLandscapeScript = !!(article!.landscapeBeats?.length || article!.videoBeats?.length);
 
@@ -160,7 +172,7 @@ async function main() {
       const reelBeats = (article!.reelBeats?.length ? article!.reelBeats : article!.videoBeats) || [];
       const reelMeta = article!.reelMeta?.youtubeTitle ? article!.reelMeta : article!.videoMeta;
       console.log(`[admin-video-render] Synthesizing narration for 9:16 Reel (${reelBeats.length} beats)...`);
-      const prep = await prepareNarration(headline, 'reel', reelBeats, reelMeta);
+      const prep = await prepareNarration(headline, 'reel', reelBeats, reelMeta, reelPartnerList);
       reelData = { ...prep, thumbnail: reelMeta?.thumbnail };
     }
 
@@ -184,7 +196,7 @@ async function main() {
 
     if (shouldRenderReel && reelData) {
       console.log(`[admin-video-render] (1/${totalRenders}) Rendering 9:16 Reel...`);
-      reelOut = await renderPreparedFormat(bundleLocation, slug, today, vertical, headline, 'reel', reelData.resolved, reelData.narration, reelData.hookLine, reelData.thumbnail);
+      reelOut = await renderPreparedFormat(bundleLocation, slug, today, vertical, headline, 'reel', reelData.resolved, reelData.narration, reelData.hookLine, reelData.thumbnail, reelPartnerList);
     }
 
     if (shouldRenderLandscape && landscapeData) {

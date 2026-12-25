@@ -186,6 +186,19 @@ export function buildQuizMetadata(vertical: Vertical, question: string, gemini?:
  * when the article has it; falls back to the fixed deterministic metadata below otherwise
  * (e.g. articles generated before this field existed, or where Gemini omitted it).
  * `blogUrl` (derived from the headline slug by renderNewsRecap.ts) lands in the link block. */
+/** Partner platform as stored on the article doc (`videoPartners`) by the
+ *  private repo's Blog Bot — links/codes live in website/lib/partners.ts there. */
+export type VideoPartner = { id?: string; name: string; code: string; frameLine: string; url: string };
+
+const PARTNER_DISCLOSURE = 'Partner links — we may earn a referral reward, at no extra cost to you.';
+
+/** YouTube-only block under the brand links. Instagram captions never get it. */
+function partnerBlock(partners?: VideoPartner[]): string {
+  if (!partners?.length) return '';
+  const lines = partners.map((p) => `• ${p.name} — ${p.frameLine} · referral code ${p.code}: ${p.url}`);
+  return `\n\n🎯 Selection ka Formula (partner links):\n💸 Max discount ke liye ye referral codes use karo:\n${lines.join('\n')}\n${PARTNER_DISCLOSURE}`;
+}
+
 export function buildNewsMetadata(
   vertical: Vertical,
   headline: string,
@@ -193,8 +206,10 @@ export function buildNewsMetadata(
   geminiMeta?: ArticleVideoMeta,
   blogUrl?: string,
   format: 'reel' | 'landscape' = 'reel',
+  partners?: VideoPartner[],
 ): UploadMetadata {
   const isLandscape = format === 'landscape';
+  const partnerText = isLandscape ? '' : partnerBlock(partners);
 
   // Compute chapter timestamps for landscape long-form
   let chaptersText = '';
@@ -212,7 +227,7 @@ export function buildNewsMetadata(
 
   if (geminiMeta?.youtubeTitle && geminiMeta?.instagramCaption) {
     const igHashtags = (geminiMeta.instagramHashtags?.length ? geminiMeta.instagramHashtags : hashtags(vertical)).slice(0, 5);
-    const ytDesc = `${geminiMeta.youtubeDescription || headline}${chaptersText}\n\n${linkBlock(blogUrl)}\n\n${hashtags(vertical, ['#ExamNews']).join(' ')} ${markers(vertical, 'news')}${isLandscape ? '' : '\n#Shorts'}`;
+    const ytDesc = `${geminiMeta.youtubeDescription || headline}${chaptersText}\n\n${linkBlock(blogUrl)}${partnerText}\n\n${hashtags(vertical, ['#ExamNews']).join(' ')} ${markers(vertical, 'news')}${isLandscape ? '' : '\n#Shorts'}`;
     return {
       youtube: {
         title: truncate(geminiMeta.youtubeTitle, 95),
@@ -232,7 +247,7 @@ export function buildNewsMetadata(
     beatLines,
     chaptersText,
     '',
-    linkBlock(blogUrl),
+    `${linkBlock(blogUrl)}${partnerText}`,
     '',
     `${tags.join(' ')} ${markers(vertical, 'news')}`,
   ].filter(Boolean).join('\n');

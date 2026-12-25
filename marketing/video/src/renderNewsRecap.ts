@@ -21,6 +21,7 @@
  *   NEWS_RECAP_META_JSON    optional JSON ArticleVideoMeta (Gemini-authored upload copy)
  *   NEWS_RECAP_TELEGRAM_JSON  optional JSON TelegramCta
  *   NEWS_RECAP_KIND         optional — 'strategy' picks the Telegram CTA over the full-story one
+ *   NEWS_RECAP_PARTNERS_JSON optional JSON VideoPartner[] — prep-stack frame + YT description
  *   SARVAM_API_KEY          optional — Sarvam bulbul:v3 Hinglish narration (needs GEMINI_API_KEYS
  *                           too for the Hinglish rewrite; see src/hinglish.ts + src/tts.ts)
  *   PUBLISH                 'true' to upload to YouTube/Instagram after rendering (default: off)
@@ -35,7 +36,8 @@ import type { ArticleVideoMeta, Vertical } from './fetchContent';
 import { resolveBeats, type Beat, type NewsNarration, type NewsRecapProps } from './NewsRecap';
 import type { InstaFrameData, NewsRecapSingleFrameProps } from './NewsRecapSingleFrame';
 import type { TelegramCta } from './Brand';
-import { buildNewsMetadata, type UploadMetadata } from './metadata';
+import { buildNewsMetadata, type UploadMetadata, type VideoPartner } from './metadata';
+import { framePartners, prepStackLine as prepStackLineFor, reelPartners } from './prepStackPartners';
 import { hinglishEnabled, toHinglish } from './hinglish';
 import { synthesizeNarrationSet, type SpeakerRole } from './tts';
 import { audioFlags, flagUploadFailureForCI, OUTPUT_DIR, PUBLIC_DIR, publish, renderComposition, renderCoverStill, type PublishResult } from './renderShared';
@@ -110,6 +112,8 @@ export type RenderOneRecapInput = {
   /** 'strategy' picks the Telegram CTA over the full-story one — see spokenCta below. */
   kind?: string;
   instaFrame?: InstaFrameData;
+  /** Partner platforms for the prep-stack frame + YouTube description (reel only). */
+  partners?: VideoPartner[];
 };
 
 /** Renders, uploads (if PUBLISH=true), and returns the platform links. Throws
@@ -117,6 +121,9 @@ export type RenderOneRecapInput = {
  * one platform failing doesn't block the other — see PublishResult. */
 export async function renderOneRecap(input: RenderOneRecapInput): Promise<PublishResult> {
   const { vertical, headline, beats, videoMeta, telegram, format = 'reel', kind } = input;
+  // Prep-stack frame ("Selection ka Formula"): govt/engineering YouTube reels only.
+  const partners = reelPartners(vertical, format, input.partners);
+  const prepStackLine = prepStackLineFor(partners);
   console.log(`[news-recap] Vertical: ${vertical}. Format: ${format}. PUBLISH=${process.env.PUBLISH === 'true'}`);
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -174,11 +181,13 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
       { text: headlineSpeech, name: 'news-headline' },
       ...spokenBeatLines.map((line, i) => ({ text: line, name: `news-beat-${i}` })),
       { text: spokenCta, name: 'news-cta' },
+      { text: prepStackLine, name: `news-prepstack-${partners.length}` },
     ],
     speaker,
   );
   const nBeats = rest.slice(0, spokenBeatLines.length);
   const nCta = rest[spokenBeatLines.length] ?? null;
+  const nPrepStack = rest[spokenBeatLines.length + 1] ?? null;
 
   const narration: NewsNarration = {
     headline: nHeadline,
@@ -186,8 +195,11 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
     headlineCadence: cadenceForClip(nHeadline, headlineSpeech, PUBLIC_DIR),
     beatCadences: nBeats.map((clip, i) => cadenceForClip(clip, spokenBeatLines[i] ?? null, PUBLIC_DIR)),
     cta: nCta,
+    prepStack: nPrepStack,
+    prepStackCadence: cadenceForClip(nPrepStack, prepStackLine, PUBLIC_DIR),
   };
-  const voices = [nHeadline, ...nBeats, nCta].filter(Boolean).map((c) => c!.engine);
+  console.log(`[news-recap] Prep-stack frame: ${partners.length ? `${partners.map((p) => p.name).join(' + ')} + Aspirant Arcade (spoken:${!!nPrepStack})` : 'off'}`);
+  const voices = [nHeadline, ...nBeats, nCta, nPrepStack].filter(Boolean).map((c) => c!.engine);
   console.log(`[news-recap] Narration (${speaker}, ${[...new Set(voices)].join('/') || 'silent'}) — headline:${!!nHeadline} beats:${nBeats.map((n) => !!n).join(',')}`);
   console.log(`[news-recap] Spoken CTA (${telegram && isStrategy ? 'telegram' : 'full-story'}): ${!!nCta}`);
 
@@ -225,6 +237,7 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
     fullStoryLabel,
     telegram,
     duckOutroSting: !!nCta,
+    partners: framePartners(partners),
   };
   const outFile = await renderComposition(
     bundleLocation,
@@ -261,7 +274,7 @@ export async function renderOneRecap(input: RenderOneRecapInput): Promise<Publis
     bundleLocation, compositionId, newsProps, 45, outFile.replace(/\.mp4$/, '-cover.jpg'),
   );
 
-  const meta = buildNewsMetadata(vertical, headline, resolved, videoMeta, articleUrl, format);
+  const meta = buildNewsMetadata(vertical, headline, resolved, videoMeta, articleUrl, format, partners);
   writeFileSync(outFile.replace(/\.mp4$/, '.meta.json'), JSON.stringify(meta, null, 2));
   const links = await publish(
     outFile,
@@ -300,7 +313,10 @@ async function main() {
     : undefined;
   const kind = process.env.NEWS_RECAP_KIND;
 
-  const links = await renderOneRecap({ vertical, headline, beats, videoMeta, telegram, kind, instaFrame });
+  const partners: VideoPartner[] | undefined = process.env.NEWS_RECAP_PARTNERS_JSON
+    ? JSON.parse(process.env.NEWS_RECAP_PARTNERS_JSON)
+    : undefined;
+  const links = await renderOneRecap({ vertical, headline, beats, videoMeta, telegram, kind, instaFrame, partners });
 
   // Parseable line for anything scripting this CLI form to pick the links
   // back up.
