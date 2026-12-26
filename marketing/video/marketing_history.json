@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-26",
-  "lastFeatureId": "ai_interview_gd",
-  "totalRuns": 39,
+  "lastRunDate": "2026-12-27",
+  "lastFeatureId": "bookmarks",
+  "totalRuns": 40,
   "byFeature": {
     "focus_guard": [
       {
@@ -405,11 +405,19 @@
         "storySummary": "Arjun loses marks repeatedly because he forgets tricky question patterns. Priya introduces him to Aspirant Arcade's Bookmark Questions feature to save traps and re-practice them anytime.",
         "youtubeUrl": "https://youtube.com/shorts/L8-kVqyttgM",
         "instagramUrl": "https://www.instagram.com/reel/Dg4Izg8toMF/"
+      },
+      {
+        "date": "2026-12-27",
+        "featureId": "bookmarks",
+        "setting": "university_auditorium",
+        "hookLine": "Har mock test mein same negative marking trap!",
+        "title": "Stop Repeating Mock Test Mistakes With Bookmarks",
+        "storySummary": "Arjun loses marks repeatedly because he forgets tricky question patterns and makes the same mistakes. Priya introduces him to Aspirant Arcade's Bookmark Questions feature to save traps and re-practice them anytime.",
+        "instagramUrl": "https://www.instagram.com/reel/DhbBS5phTx3/"
       }
     ]
   },
   "recentSettings": [
-    "park_bench_evening",
     "hostel_corridor_midnight",
     "library_silent_corner",
     "rooftop_evening_walk",
@@ -418,6 +426,7 @@
     "hostel_balcony_dawn",
     "bus_stop_rain_wait",
     "hostel_corridor_midnight",
-    "xerox_photocopy_shop"
+    "xerox_photocopy_shop",
+    "university_auditorium"
   ]
 }
