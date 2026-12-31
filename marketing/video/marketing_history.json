@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2026-12-30",
-  "lastFeatureId": "short_notes",
-  "totalRuns": 42,
+  "lastRunDate": "2027-01-01",
+  "lastFeatureId": "ai_notes_quiz",
+  "totalRuns": 43,
   "byFeature": {
     "focus_guard": [
       {
@@ -139,6 +139,15 @@
         "storySummary": "Arjun spends hours reading passive study notes but keeps losing marks in exams because he never tests his weak spots. Priya introduces Aspirant Arcade's AI Notes + Quiz feature, generating instant custom notes followed by an interactive diagnostic quiz with exact marks breakdown.",
         "youtubeUrl": "https://youtube.com/shorts/DGU4LvNXmjc",
         "instagramUrl": "https://www.instagram.com/reel/DhAA5YaqpJg/"
+      },
+      {
+        "date": "2027-01-01",
+        "featureId": "ai_notes_quiz",
+        "setting": "exam_center_gate",
+        "hookLine": "Kitna bhi padho, test mein marks kahan katte hain?",
+        "title": "AI Notes & Quiz Breakdown Secret",
+        "storySummary": "Arjun struggles with passive reading and cannot pinpoint his exact weak spots or marks deduction in exams. Priya introduces Aspirant Arcade's AI Notes + Quiz feature, which generates custom short notes and an instant diagnostic quiz with exact marks breakdown.",
+        "instagramUrl": "https://www.instagram.com/reel/DhoIEQ7FnA3/"
       }
     ],
     "arcade_games": [
@@ -435,7 +444,6 @@
     ]
   },
   "recentSettings": [
-    "rooftop_evening_walk",
     "coaching_classroom_backbench",
     "pg_room_roommate",
     "hostel_balcony_dawn",
@@ -444,6 +452,7 @@
     "xerox_photocopy_shop",
     "university_auditorium",
     "hostel_corridor_midnight",
-    "library_silent_corner"
+    "library_silent_corner",
+    "exam_center_gate"
   ]
 }
