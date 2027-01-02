@@ -1,7 +1,7 @@
 {
-  "lastRunDate": "2027-01-01",
-  "lastFeatureId": "ai_notes_quiz",
-  "totalRuns": 43,
+  "lastRunDate": "2027-01-03",
+  "lastFeatureId": "arcade_games",
+  "totalRuns": 44,
   "byFeature": {
     "focus_guard": [
       {
@@ -190,6 +190,15 @@
         "storySummary": "Arjun is exhausted from staring at endless black-and-white MCQ sheets in the coaching backbench. Priya introduces Aspirant Arcade's 14+ arcade games, transforming boring exam prep into fast, stress-free action games with XP and syllabus combos.",
         "youtubeUrl": "https://youtube.com/shorts/47Nuh0lhdqM",
         "instagramUrl": "https://www.instagram.com/reel/DhD3pbsyJcI/"
+      },
+      {
+        "date": "2027-01-03",
+        "featureId": "arcade_games",
+        "setting": "coffee_shop_prep",
+        "hookLine": "MCQ sheets dekh kar neend aa rahi hai!",
+        "title": "Turn Boring Exam Prep Into Arcade Games",
+        "storySummary": "Arjun is burning out from solving endless static black-and-white MCQ sheets at a weekend cafe. Priya introduces Aspirant Arcade's 14+ arcade games, transforming his prep into stress-free action games with XP and syllabus combos.",
+        "instagramUrl": "https://www.instagram.com/reel/DhtG-AQn8TA/"
       }
     ],
     "challenge_mode": [
@@ -444,7 +453,6 @@
     ]
   },
   "recentSettings": [
-    "coaching_classroom_backbench",
     "pg_room_roommate",
     "hostel_balcony_dawn",
     "bus_stop_rain_wait",
@@ -453,6 +461,7 @@
     "university_auditorium",
     "hostel_corridor_midnight",
     "library_silent_corner",
-    "exam_center_gate"
+    "exam_center_gate",
+    "coffee_shop_prep"
   ]
 }
